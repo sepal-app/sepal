@@ -13,6 +13,7 @@ import { columnPicker } from "~/js/column-picker"
 import { quantityStatus } from "~/js/quantity-status"
 import { listSelection } from "~/js/list-selection"
 import { defineCombobox } from "~/js/record-combobox-element"
+import { defineMapElement } from "~/js/map-element"
 
 window.Alpine = Alpine
 
@@ -24,6 +25,7 @@ Alpine.plugin(ui)
 // Custom elements register themselves; htmx swaps re-run connectedCallback,
 // which is the seam a picker has to survive.
 defineCombobox()
+defineMapElement()
 
 document.addEventListener("alpine:init", () => {
     // setup global directives
