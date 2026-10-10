@@ -73,6 +73,12 @@ done
 sqlite3 "$RO" ".mode insert settings" \
   "select * from settings where key like 'codes.%' order by key;"
 
+# The datum definitions ST_Transform reads. spatial_ref_sys has an integer
+# primary key, so the lookup-table rule above does not find it. Run against a
+# database migrated from schema.sql, or SpatiaLite's full table comes with it.
+sqlite3 "$RO" ".mode insert spatial_ref_sys" \
+  "select * from spatial_ref_sys order by srid;"
+
 # Last, so the version rows sit at the end of the file the way they always have.
 sqlite3 "$RO" \
   "select 'INSERT INTO \"schema_version\" (version, applied_at) VALUES ('''||version||''', '''||applied_at||''');' from (select version, min(applied_at) as applied_at from schema_version group by version) order by version;"

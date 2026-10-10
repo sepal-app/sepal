@@ -589,6 +589,15 @@ END;
 CREATE INDEX taxon_author_lower_idx ON taxon (lower(author));
 CREATE INDEX taxon_rank_idx ON taxon (rank);
 CREATE INDEX accession_taxon_id_idx ON accession (taxon_id);
+CREATE TABLE spatial_ref_sys (
+srid INTEGER NOT NULL PRIMARY KEY,
+auth_name TEXT NOT NULL,
+auth_srid INTEGER NOT NULL,
+ref_sys_name TEXT NOT NULL DEFAULT 'Unknown',
+proj4text TEXT NOT NULL,
+srtext TEXT NOT NULL DEFAULT 'Undefined');
+CREATE UNIQUE INDEX idx_spatial_ref_sys 
+ON spatial_ref_sys (auth_srid, auth_name);
 INSERT INTO accession_received_type VALUES('air_layer');
 INSERT INTO accession_received_type VALUES('balled_and_burlapped');
 INSERT INTO accession_received_type VALUES('bare_root_plant');
@@ -731,6 +740,15 @@ INSERT INTO settings VALUES('codes.accession_template','{year}.{seq:0000}');
 INSERT INTO settings VALUES('codes.material_separator','.');
 INSERT INTO settings VALUES('codes.material_strict','0');
 INSERT INTO settings VALUES('codes.material_template','{seq}');
+INSERT INTO spatial_ref_sys VALUES(4019,'epsg',4019,'Unknown datum based upon the GRS 1980 ellipsoid (deprecated)','+proj=longlat +ellps=GRS80 +no_defs','GEOGCS["Unknown datum based upon the GRS 1980 ellipsoid (deprecated)",DATUM["Not_specified_based_on_GRS_1980_ellipsoid",SPHEROID["GRS 1980",6378137,298.257222101,AUTHORITY["EPSG","7019"]],AUTHORITY["EPSG","6019"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4019"]]');
+INSERT INTO spatial_ref_sys VALUES(4230,'epsg',4230,'ED50','+proj=longlat +ellps=intl +towgs84=-87,-98,-121,0,0,0,0 +no_defs','GEOGCS["ED50",DATUM["European_Datum_1950",SPHEROID["International 1924",6378388,297,AUTHORITY["EPSG","7022"]],AUTHORITY["EPSG","6230"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4230"]]');
+INSERT INTO spatial_ref_sys VALUES(4258,'epsg',4258,'ETRS89','+proj=longlat +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +no_defs','GEOGCS["ETRS89",DATUM["European_Terrestrial_Reference_System_1989",SPHEROID["GRS 1980",6378137,298.257222101,AUTHORITY["EPSG","7019"]],AUTHORITY["EPSG","6258"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4258"]]');
+INSERT INTO spatial_ref_sys VALUES(4269,'epsg',4269,'NAD83','+proj=longlat +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +no_defs','GEOGCS["NAD83",DATUM["North_American_Datum_1983",SPHEROID["GRS 1980",6378137,298.257222101,AUTHORITY["EPSG","7019"]],AUTHORITY["EPSG","6269"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4269"]]');
+INSERT INTO spatial_ref_sys VALUES(4277,'epsg',4277,'OSGB36','+proj=longlat +ellps=airy +towgs84=446.448,-125.157,542.06,0.15,0.247,0.842,-20.489 +no_defs','GEOGCS["OSGB36",DATUM["Ordnance_Survey_of_Great_Britain_1936",SPHEROID["Airy 1830",6377563.396,299.3249646,AUTHORITY["EPSG","7001"]],AUTHORITY["EPSG","6277"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4277"]]');
+INSERT INTO spatial_ref_sys VALUES(4284,'epsg',4284,'Pulkovo 1942','+proj=longlat +ellps=krass +towgs84=23.92,-141.27,-80.9,0,0.35,0.82,-0.12 +no_defs','GEOGCS["Pulkovo 1942",DATUM["Pulkovo_1942",SPHEROID["Krassowsky 1940",6378245,298.3,AUTHORITY["EPSG","7024"]],AUTHORITY["EPSG","6284"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4284"]]');
+INSERT INTO spatial_ref_sys VALUES(4326,'epsg',4326,'WGS 84','+proj=longlat +datum=WGS84 +no_defs','GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4326"]]');
+INSERT INTO spatial_ref_sys VALUES(4490,'epsg',4490,'China Geodetic Coordinate System 2000','+proj=longlat +ellps=GRS80 +no_defs','GEOGCS["China Geodetic Coordinate System 2000",DATUM["China_2000",SPHEROID["CGCS2000",6378137,298.257222101,AUTHORITY["EPSG","1024"]],AUTHORITY["EPSG","1043"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4490"]]');
+INSERT INTO spatial_ref_sys VALUES(4618,'epsg',4618,'SAD69','+proj=longlat +ellps=aust_SA +towgs84=-66.87,4.37,-38.52,0,0,0,0 +no_defs','GEOGCS["SAD69",DATUM["South_American_Datum_1969",SPHEROID["GRS 1967 Modified",6378160,298.25,AUTHORITY["EPSG","7050"]],AUTHORITY["EPSG","6618"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST],AUTHORITY["EPSG","4618"]]');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20251213120000', '2025-12-13 13:29:08');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20260113120000', '2026-01-13 12:00:00');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20260831120000', '2026-08-31 12:00:00');
@@ -765,3 +783,4 @@ INSERT INTO "schema_version" (version, applied_at) VALUES ('20261003130000', '20
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261003140000', '2026-10-03 14:00:00');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261005120000', '2026-10-05 12:00:00');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261006120000', '2026-10-06 12:00:00');
+INSERT INTO "schema_version" (version, applied_at) VALUES ('20261010120000', '2026-10-10 12:00:00');
