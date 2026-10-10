@@ -2,7 +2,10 @@
   (:require [babashka.fs :as fs]
             [clojure.test :refer [deftest is testing]]
             [sepal.app.tiles :as tiles]
-            [sepal.app.tiles.fixture :as fixture]))
+            [sepal.app.tiles.fixture :as fixture])
+  (:import [com.sun.net.httpserver HttpExchange HttpHandler HttpServer]
+           [java.net InetSocketAddress]
+           [java.util.concurrent CountDownLatch Executors TimeUnit]))
 
 (def ^:private archive
   (fixture/archive {[0 0 0] (.getBytes "zero") [1 1 0] (.getBytes "one")}))
@@ -148,3 +151,98 @@
       (reset! refuse true)
       (is (= :unavailable (:status (tiles/tile source 1 1 0))))
       (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0)))))))
+
+(defn- with-server
+  "Call `f` with the URL of a server on 127.0.0.1 that answers with `handle`, a
+  function of the HttpExchange."
+  [handle f]
+  (let [server (doto (HttpServer/create (InetSocketAddress. "127.0.0.1" 0) 0)
+                 (.createContext "/" (reify HttpHandler
+                                       (handle [_ exchange]
+                                         (try (handle exchange)
+                                              (catch Exception _)
+                                              (finally (.close ^HttpExchange exchange))))))
+                 (.setExecutor (Executors/newCachedThreadPool))
+                 (.start))]
+    (try
+      (f (str "http://127.0.0.1:" (.getPort (.getAddress server)) "/planet.pmtiles"))
+      (finally
+        (.stop server 0)))))
+
+(defn- respond [^HttpExchange exchange status headers ^bytes body]
+  (doseq [[k v] headers] (.add (.getResponseHeaders exchange) k v))
+  (.sendResponseHeaders exchange status (if (seq body) (alength body) -1))
+  (when (seq body) (.write (.getResponseBody exchange) body)))
+
+(defn- request-header [^HttpExchange exchange k]
+  (.getFirst (.getRequestHeaders exchange) k))
+
+(defn- reason [f]
+  (try (f) nil
+       (catch clojure.lang.ExceptionInfo e (:reason (ex-data e)))))
+
+(deftest test-http-range-read
+  (let [ranges (atom [])]
+    (with-server (fn [exchange]
+                   (let [range (request-header exchange "Range")
+                         [_ from to] (re-find #"bytes=(\d+)-(\d+)" range)]
+                     (swap! ranges conj range)
+                     (respond exchange 206 {} (slice (parse-long from)
+                                                     (inc (- (parse-long to) (parse-long from)))))))
+      (fn [url]
+        (let [up (tiles/upstream url)]
+          (is (= (seq (slice 127 10)) (seq (tiles/read-range up "v1" 127 10))))
+          (is (= ["bytes=127-136"] @ranges)))))))
+
+(deftest test-http-ignored-range
+  (let [release (CountDownLatch. 1)]
+    (with-server (fn [^HttpExchange exchange]
+                   ;; A whole archive's worth of body that never finishes.
+                   (.sendResponseHeaders exchange 200 (* 1024 1024 1024))
+                   (.write (.getResponseBody exchange) (byte-array 65536))
+                   (.flush (.getResponseBody exchange))
+                   (.await release 10 TimeUnit/SECONDS))
+      (fn [url]
+        (let [up (tiles/upstream url :timeout-ms 5000)
+              start (System/currentTimeMillis)]
+          (is (= :no-range (reason #(tiles/read-range up "v1" 0 127))))
+          (is (< (- (System/currentTimeMillis) start) 2000) "the body is not read")
+          (.countDown release))))))
+
+(deftest test-http-etag-guards-the-range
+  (let [etag (atom nil)
+        if-match (atom [])]
+    (with-server (fn [^HttpExchange exchange]
+                   (if (= "HEAD" (.getRequestMethod exchange))
+                     (respond exchange 200 {"ETag" @etag} nil)
+                     (do (swap! if-match conj (request-header exchange "If-Match"))
+                         (if (request-header exchange "If-Match")
+                           (respond exchange 412 {} nil)
+                           (respond exchange 206 {} (slice 0 127))))))
+      (fn [url]
+        (let [up (tiles/upstream url)]
+          (testing "a strong ETag is sent as If-Match, and a mismatch is a change"
+            (reset! etag "\"abc\"")
+            (is (= :changed (reason #(tiles/read-range up (tiles/version up) 0 127))))
+            (is (= ["\"abc\""] @if-match)))
+          (testing "a weak ETag cannot guard a range, so none is sent"
+            (reset! etag "W/\"abc\"")
+            (reset! if-match [])
+            (is (= 127 (alength ^bytes (tiles/read-range up (tiles/version up) 0 127))))
+            (is (= [nil] @if-match))))))))
+
+(deftest test-http-stalled-body
+  (let [release (CountDownLatch. 1)]
+    (with-server (fn [^HttpExchange exchange]
+                   (.sendResponseHeaders exchange 206 127)
+                   (.write (.getResponseBody exchange) (byte-array 10))
+                   (.flush (.getResponseBody exchange))
+                   (.await release 10 TimeUnit/SECONDS))
+      (fn [url]
+        (let [up (tiles/upstream url :timeout-ms 300)
+              start (System/currentTimeMillis)
+              result (try (tiles/read-range up "v1" 0 127)
+                          (catch Exception e e))]
+          (.countDown release)
+          (is (instance? Exception result) (str "got " (pr-str result)))
+          (is (< (- (System/currentTimeMillis) start) 3000)))))))

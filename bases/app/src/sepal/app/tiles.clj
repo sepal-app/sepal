@@ -8,8 +8,9 @@
             [clojure.tools.logging :as log]
             [hato.client :as http]
             [sepal.app.tiles.pmtiles :as pmtiles])
-  (:import [java.io RandomAccessFile]
-           [java.security MessageDigest]))
+  (:import [java.io InputStream RandomAccessFile]
+           [java.security MessageDigest]
+           [java.util.concurrent Executors ScheduledExecutorService ThreadFactory TimeUnit]))
 
 (defprotocol Upstream
   (version [this] "A string naming this build of the archive.")
@@ -17,7 +18,9 @@
     "Up to `length` bytes from `offset`, as long as the archive is still the build
     `version` named. Otherwise throws ex-data with :reason :changed."))
 
-(def ^:private request-timeout-ms 15000)
+(def ^:private request-timeout-ms
+  "How long an upstream request may take for its headers, and again for its body."
+  15000)
 
 (def ^:private retry-after-ms
   "How long a failed connection is not retried."
@@ -35,18 +38,42 @@
 (defn- file-version [path]
   (str (fs/size path) "-" (.toMillis (fs/last-modified-time path))))
 
-(defrecord HttpUpstream [url client]
+(defonce ^:private watchdog
+  (delay
+    (Executors/newSingleThreadScheduledExecutor
+      (reify ThreadFactory
+        (newThread [_ r]
+          (doto (Thread. ^Runnable r "sepal-tile-watchdog")
+            (.setDaemon true)))))))
+
+(defn- read-within
+  "Up to `length` bytes of `in`, closing it if they have not arrived within
+  `timeout-ms`. On JDK 25 hato's timeout stops at the headers, so a stalled body
+  would otherwise block the read, and under connect! every miss behind it."
+  [^InputStream in length timeout-ms]
+  (let [task (.schedule ^ScheduledExecutorService @watchdog
+                        ^Runnable (fn []
+                                    (try (.close in)
+                                         (catch Exception _)))
+                        (long timeout-ms)
+                        TimeUnit/MILLISECONDS)]
+    (try
+      (.readNBytes in (int length))
+      (finally
+        (.cancel task false)))))
+
+(defrecord HttpUpstream [url client timeout-ms]
   Upstream
   (version [_]
     (let [{:keys [headers]} (http/head url {:http-client client
-                                            :timeout request-timeout-ms
+                                            :timeout timeout-ms
                                             :decompress-body false})]
       (or (get headers "etag")
           (str (get headers "last-modified") "-" (get headers "content-length")))))
   (read-range [_ version offset length]
     (let [{:keys [status body]}
           (http/get url {:http-client client
-                         :timeout request-timeout-ms
+                         :timeout timeout-ms
                          :as :stream
                          :decompress-body false
                          :throw-exceptions? false
@@ -55,7 +82,7 @@
                                     (str/starts-with? version "\"") (assoc "if-match" version))})]
       (with-open [^java.io.InputStream in body]
         (case (int status)
-          206 (.readNBytes in (int length))
+          206 (read-within in length timeout-ms)
           412 (throw (changed "The tile upstream changed" {:status status}))
           (throw (ex-info "The tile upstream ignored a range request"
                           {:reason :no-range :status status})))))))
@@ -74,10 +101,11 @@
         (throw (changed "The tile archive changed" {:path (str path)})))
       bs)))
 
-(defn upstream [location]
+(defn upstream [location & {:keys [timeout-ms] :or {timeout-ms request-timeout-ms}}]
   (if (re-find #"^https?://" location)
     (->HttpUpstream location
-                    (http/build-http-client {:connect-timeout 5000 :redirect-policy :normal}))
+                    (http/build-http-client {:connect-timeout 5000 :redirect-policy :normal})
+                    timeout-ms)
     (->FileUpstream location)))
 
 (defn proxy-source
