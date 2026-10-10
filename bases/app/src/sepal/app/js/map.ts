@@ -150,20 +150,38 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
     map.addControl(new NavigationControl({ showCompass: false }))
     map.addControl(new SatelliteControl(el.dataset.satelliteLabel ?? "Satellite"))
 
+    const show = (points: Points) => {
+        ;(map.getSource("records") as GeoJSONSource).setData(points)
+        fit(map, points)
+        el.dataset.featureCount = String(points.features.length)
+    }
+
     let src: string | undefined
+    let pending: AbortController | undefined
     const refresh = async () => {
         const next = document.getElementById(el.dataset.srcFrom ?? "")?.dataset.src
         if (!next || next === src || !map.getSource("records")) return
         src = next
-        const response = await fetch(next, { headers: { Accept: "application/json" } })
-        if (!response.ok || src !== next) return
-        const points = (await response.json()) as Points
-        for (const f of points.features) {
-            f.properties = { ...f.properties, lat: f.geometry.coordinates[1] }
+        // Only the latest search's points are drawn.
+        pending?.abort()
+        const request = new AbortController()
+        pending = request
+        try {
+            const response = await fetch(next, { headers: { Accept: "application/json" }, signal: request.signal })
+            if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+            const points = (await response.json()) as Points
+            if (request.signal.aborted) return
+            for (const f of points.features) {
+                f.properties = { ...f.properties, lat: f.geometry.coordinates[1] }
+            }
+            show(points)
+        } catch (error) {
+            if (request.signal.aborted) return
+            // Clear the last search's points, and let the next settle try this URL again.
+            console.warn("Could not load the map's points", error)
+            show({ type: "FeatureCollection", features: [] })
+            src = undefined
         }
-        ;(map.getSource("records") as GeoJSONSource).setData(points)
-        fit(map, points)
-        el.dataset.featureCount = String(points.features.length)
     }
 
     // style.load, not load: load waits for the basemap's tiles, which may never come.
@@ -223,6 +241,7 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
         map,
         remove() {
             document.removeEventListener("htmx:afterSettle", refresh)
+            pending?.abort()
             map.remove()
         },
     }
