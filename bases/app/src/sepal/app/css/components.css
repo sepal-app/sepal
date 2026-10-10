@@ -1789,6 +1789,7 @@
 .spl-segmented button[aria-pressed="true"] {
   background: var(--color-brand-tint);
   color: var(--color-brand);
+}
 
 /* The accession list's map view: status and key above a map that takes the
  * rest of the list's height. */
@@ -1829,7 +1830,6 @@
 .spl-map-satellite[aria-pressed="true"] {
   background: var(--color-brand-tint);
   color: var(--color-brand);
-}
 }
 
 /* The zoom view is a .spl-modal sized to the image rather than a form. The
