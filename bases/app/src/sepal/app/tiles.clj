@@ -13,7 +13,9 @@
 
 (defprotocol Upstream
   (version [this] "A string naming this build of the archive.")
-  (read-range [_ offset length] "Up to `length` bytes from `offset`."))
+  (read-range [this version offset length]
+    "Up to `length` bytes from `offset`, as long as the archive is still the build
+    `version` named. Otherwise throws ex-data with :reason :changed."))
 
 (def ^:private request-timeout-ms 15000)
 
@@ -30,24 +32,27 @@
 (defn- changed [message data]
   (ex-info message (assoc data :reason :changed)))
 
-(defrecord HttpUpstream [url client etag]
+(defn- file-version [path]
+  (str (fs/size path) "-" (.toMillis (fs/last-modified-time path))))
+
+(defrecord HttpUpstream [url client]
   Upstream
   (version [_]
-    (let [{:keys [headers]} (http/head url {:http-client client :timeout request-timeout-ms})
-          tag (get headers "etag")]
-      (reset! etag tag)
-      (or tag
+    (let [{:keys [headers]} (http/head url {:http-client client
+                                            :timeout request-timeout-ms
+                                            :decompress-body false})]
+      (or (get headers "etag")
           (str (get headers "last-modified") "-" (get headers "content-length")))))
-  (read-range [_ offset length]
-    (let [tag @etag
-          {:keys [status body]}
+  (read-range [_ version offset length]
+    (let [{:keys [status body]}
           (http/get url {:http-client client
                          :timeout request-timeout-ms
                          :as :stream
+                         :decompress-body false
                          :throw-exceptions? false
                          :headers (cond-> {"range" (format "bytes=%d-%d" offset (+ offset length -1))}
-                                    ;; A weak tag cannot be used to match a range.
-                                    (and tag (not (str/starts-with? tag "W/"))) (assoc "if-match" tag))})]
+                                    ;; Only a strong ETag, which is quoted, can guard a range.
+                                    (str/starts-with? version "\"") (assoc "if-match" version))})]
       (with-open [^java.io.InputStream in body]
         (case (int status)
           206 (.readNBytes in (int length))
@@ -55,25 +60,25 @@
           (throw (ex-info "The tile upstream ignored a range request"
                           {:reason :no-range :status status})))))))
 
-(defrecord FileUpstream [path opened]
+(defrecord FileUpstream [path]
   Upstream
-  (version [_]
-    (reset! opened (str (fs/size path) "-" (.toMillis (fs/last-modified-time path)))))
-  (read-range [_ offset length]
-    (when-not (= @opened (str (fs/size path) "-" (.toMillis (fs/last-modified-time path))))
-      (throw (changed "The tile archive changed" {:path (str path)})))
-    (with-open [f (RandomAccessFile. (str path) "r")]
-      (let [buf (byte-array (max 0 (min length (- (.length f) offset))))]
-        (.seek f offset)
-        (.readFully f buf)
-        buf))))
+  (version [_] (file-version path))
+  (read-range [_ version offset length]
+    (let [bs (with-open [f (RandomAccessFile. (str path) "r")]
+               (let [buf (byte-array (max 0 (min length (- (.length f) offset))))]
+                 (.seek f offset)
+                 (.readFully f buf)
+                 buf))]
+      ;; Checked after the read, so a file swapped in meanwhile is caught.
+      (when-not (= version (file-version path))
+        (throw (changed "The tile archive changed" {:path (str path)})))
+      bs)))
 
 (defn upstream [location]
   (if (re-find #"^https?://" location)
     (->HttpUpstream location
-                    (http/build-http-client {:connect-timeout 5000 :redirect-policy :normal})
-                    (atom nil))
-    (->FileUpstream location (atom nil))))
+                    (http/build-http-client {:connect-timeout 5000 :redirect-policy :normal}))
+    (->FileUpstream location)))
 
 (defn proxy-source
   "Tiles from `location`, a URL, a path or an Upstream, cached under
@@ -93,8 +98,9 @@
         (let [failed-at (:failed-at @state)]
           (when-not (and failed-at (< (- (System/currentTimeMillis) failed-at) retry-after-ms))
             (try
-              (let [v (version-dir (version upstream))
-                    reader (pmtiles/open #(read-range upstream %1 %2))
+              (let [raw (version upstream)
+                    v (version-dir raw)
+                    reader (pmtiles/open #(read-range upstream raw %1 %2))
                     meta (select-keys (:header reader) [:tile-compression :tile-type])]
                 (fs/create-dirs (fs/path cache-dir v))
                 (spit (str (fs/path cache-dir v "meta.edn")) (pr-str meta))
@@ -135,7 +141,7 @@
   hold it; :unavailable when it is not cached and the upstream cannot be read."
   [{:keys [cache-dir state] :as source} z x y]
   (or (cached source z x y)
-      (if-let [{:keys [version reader meta]} (connect! source)]
+      (if-let [{:keys [version reader meta] :as conn} (connect! source)]
         (try
           (if-let [bs (pmtiles/tile-bytes reader z x y)]
             (do (write! (fs/path cache-dir version (str z) (str x) (str y)) bs)
@@ -144,7 +150,10 @@
           (catch Exception e
             (log/warn e "Tile upstream read failed" {:z z :x x :y y})
             ;; The next request reconnects and picks up the new build.
+            ;; Only the connection this request used is dropped.
             (when (= :changed (:reason (ex-data e)))
-              (reset! state nil))
+              (let [current @state]
+                (when (identical? conn (:conn current))
+                  (compare-and-set! state current nil))))
             {:status :unavailable}))
         {:status :unavailable})))

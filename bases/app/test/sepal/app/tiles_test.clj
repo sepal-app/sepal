@@ -12,7 +12,7 @@
   [version reads down]
   (reify tiles/Upstream
     (version [_] (when @down (throw (java.io.IOException. "down"))) version)
-    (read-range [_ offset length]
+    (read-range [_ _ offset length]
       (when @down (throw (java.io.IOException. "down")))
       (swap! reads inc)
       (java.util.Arrays/copyOfRange ^bytes archive (int offset)
@@ -62,7 +62,7 @@
                   0 0 0)
       (let [fresh (tiles/proxy-source {:upstream (reify tiles/Upstream
                                                    (version [_] (swap! calls inc) (throw (java.io.IOException. "down")))
-                                                   (read-range [_ _ _] (swap! calls inc) (throw (java.io.IOException. "down"))))
+                                                   (read-range [_ _ _ _] (swap! calls inc) (throw (java.io.IOException. "down"))))
                                        :cache-dir cache-dir})]
         (is (= :ok (:status (tiles/tile fresh 0 0 0))))
         (is (zero? @calls))))))
@@ -72,7 +72,7 @@
     (let [calls (atom 0)
           source (tiles/proxy-source {:upstream (reify tiles/Upstream
                                                   (version [_] (swap! calls inc) (throw (java.io.IOException. "down")))
-                                                  (read-range [_ _ _] (throw (java.io.IOException. "down"))))
+                                                  (read-range [_ _ _ _] (throw (java.io.IOException. "down"))))
                                       :cache-dir (str dir)})]
       (is (= [:unavailable :unavailable :unavailable]
              (map #(:status (tiles/tile source 0 0 %)) [0 0 0])))
@@ -82,10 +82,12 @@
   (fs/with-temp-dir [dir {}]
     (let [ver (atom "v1")
           stale (atom false)
+          expected (atom [])
           cache-dir (str dir)
           source (tiles/proxy-source {:upstream (reify tiles/Upstream
                                                   (version [_] @ver)
-                                                  (read-range [_ offset length]
+                                                  (read-range [_ version offset length]
+                                                    (swap! expected conj version)
                                                     (when @stale
                                                       (reset! stale false)
                                                       (throw (ex-info "changed" {:reason :changed})))
@@ -97,7 +99,39 @@
       (is (= :unavailable (:status (tiles/tile source 1 1 0))))
       (is (= :ok (:status (tiles/tile source 1 1 0))))
       (is (fs/exists? (tile-path cache-dir "v2" 1 1 0)))
-      (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0)))))))
+      (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0))))
+      (is (= "v2" (last @expected)) "reads after the reconnect expect the new version"))))
+
+(deftest test-reader-keeps-its-version
+  (fs/with-temp-dir [dir {}]
+    (let [path (fs/path dir "planet.pmtiles")
+          write! #(fs/write-bytes path (fixture/archive {[0 0 0] (.getBytes %)}))
+          _ (write! "zero")
+          up (tiles/upstream (str path))
+          v1 (tiles/version up)]
+      (is (= 127 (alength ^bytes (tiles/read-range up v1 0 127))))
+      (write! "a longer tile body")
+      (tiles/version up)
+      (is (= :changed (:reason (try (tiles/read-range up v1 0 127)
+                                    (catch clojure.lang.ExceptionInfo e (ex-data e)))))
+          "a reader opened on the old build cannot read the new file"))))
+
+(deftest test-stale-change-keeps-newer-connection
+  (fs/with-temp-dir [dir {}]
+    (let [source* (atom nil)
+          newer {:version "newer" :reader nil :meta {}}
+          source (tiles/proxy-source {:upstream (reify tiles/Upstream
+                                                  (version [_] "v1")
+                                                  (read-range [_ _ offset length]
+                                                    (when (> offset 127)
+                                                      ;; Another request reconnects while this one reads.
+                                                      (reset! (:state @source*) {:conn newer})
+                                                      (throw (ex-info "changed" {:reason :changed})))
+                                                    (slice offset length)))
+                                      :cache-dir (str dir)})]
+      (reset! source* source)
+      (is (= :unavailable (:status (tiles/tile source 0 0 0))))
+      (is (identical? newer (:conn @(:state source)))))))
 
 (deftest test-range-refused
   (fs/with-temp-dir [dir {}]
@@ -105,7 +139,7 @@
           cache-dir (str dir)
           source (tiles/proxy-source {:upstream (reify tiles/Upstream
                                                   (version [_] "v1")
-                                                  (read-range [_ offset length]
+                                                  (read-range [_ _ offset length]
                                                     (when @refuse
                                                       (throw (ex-info "no range" {:reason :no-range})))
                                                     (slice offset length)))
