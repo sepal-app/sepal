@@ -4,6 +4,7 @@
   This is the only namespace in Sepal that reads environment variables. The
   library takes opts."
   (:require [babashka.fs :as fs]
+            [clojure.string :as str]
             [sepal.app.instance :as instance]
             [sepal.config.interface :as config.i])
   (:gen-class))
@@ -25,6 +26,28 @@
                            "This was called COOKIE_SECRET before it came to cover both secrets.")
                       {:reason :missing-sepal-secret}))))
 
+(defn- basemap-opts
+  "The basemap from the BASEMAP_ variables, or nil for the default. More than
+  one source is refused rather than one silently winning."
+  [env home]
+  (let [value #(not-empty (get env %))
+        sources (filterv value ["BASEMAP_STYLE_URL" "BASEMAP_PMTILES_URL" "BASEMAP_PROXY_UPSTREAM"])
+        assets (value "BASEMAP_ASSETS_URL")]
+    (when (< 1 (count sources))
+      (throw (ex-info (str "Set at most one of BASEMAP_STYLE_URL, BASEMAP_PMTILES_URL and "
+                           "BASEMAP_PROXY_UPSTREAM; found " (str/join ", " sources))
+                      {:reason :basemap-conflict :variables sources})))
+    (case (first sources)
+      "BASEMAP_STYLE_URL" {:mode :style-url :url (value "BASEMAP_STYLE_URL")}
+      "BASEMAP_PMTILES_URL" (cond-> {:mode :pmtiles :url (value "BASEMAP_PMTILES_URL")}
+                              assets (assoc :assets-url assets))
+      "BASEMAP_PROXY_UPSTREAM" (cond-> {:mode :proxy
+                                        :upstream (value "BASEMAP_PROXY_UPSTREAM")
+                                        :cache-dir (or (value "BASEMAP_CACHE_DIR")
+                                                       (str (fs/path home "tile-cache")))}
+                                 assets (assoc :assets-url assets))
+      nil)))
+
 (defn env-opts
   "Build process and instance opts from an environment map. Throws when
   SEPAL_SECRET is missing."
@@ -44,7 +67,8 @@
         ;; http anywhere else. Unset, no :app-base-url is passed and start!
         ;; builds https on :app-domain, which is what a served garden is.
         app-url-scheme (get env "APP_URL_SCHEME")
-        app-domain (get env "APP_DOMAIN" "localhost")]
+        app-domain (get env "APP_DOMAIN" "localhost")
+        basemap (basemap-opts env home)]
     {:process (cond-> {:master-secret (master-secret env)
                        :log-level (get env "LOG_LEVEL" "DEBUG")
                        :extensions-library-path (get env "EXTENSIONS_LIBRARY_PATH")
@@ -59,6 +83,7 @@
                        :wfo-synonym-ref-path
                        (or (not-empty (get env "WFO_SYNONYM_REF_PATH"))
                            (str (fs/path home "sepal-synonyms.db")))}
+                basemap (assoc :basemap basemap)
                 (get env "SMTP_HOST")
                 (assoc :smtp (cond-> {:host (get env "SMTP_HOST")
                                       :port (get env "SMTP_PORT" "587")

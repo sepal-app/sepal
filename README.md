@@ -138,6 +138,19 @@ With Cloudflare R2 specifically:
   needs a CORS rule allowing `PUT` from your app's origin with the
   `content-type` header. Reads need no CORS rule: the app proxies them.
 
+### Map
+
+Optional. With none of these set, the map draws on OpenFreeMap's Liberty
+style, fetched by the browser. Set at most one of the first three.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BASEMAP_STYLE_URL` | OpenFreeMap Liberty | A MapLibre style URL from any provider. The browser fetches it and the provider's tiles directly |
+| `BASEMAP_PMTILES_URL` | — | A Protomaps basemap `.pmtiles` file the browser reads by range request. The host must allow CORS with a `Range` header |
+| `BASEMAP_PROXY_UPSTREAM` | — | A Protomaps basemap `.pmtiles` file, by URL or local path, that Sepal reads and serves at `/tiles/`, caching each tile on disk. Cached tiles keep working if the upstream goes away |
+| `BASEMAP_CACHE_DIR` | `$SEPAL_DATA_HOME/tile-cache` | Where the proxy caches tiles |
+| `BASEMAP_ASSETS_URL` | `https://protomaps.github.io/basemaps-assets` | Fonts and icons for the Protomaps style, used with `BASEMAP_PMTILES_URL` or `BASEMAP_PROXY_UPSTREAM` |
+
 ## Development
 
 Dependencies come from [devenv](https://devenv.sh), entered by

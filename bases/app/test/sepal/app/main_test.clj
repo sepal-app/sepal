@@ -259,3 +259,32 @@
                                    "WFO_SYNONYM_REF_PATH" "/srv/syn.db"})
                    :process :wfo-synonym-ref-path))))
       (finally (fs/delete-tree dir)))))
+
+(deftest test-basemap-variables
+  (let [env {"SEPAL_DATA_HOME" "/tmp/sepal-selfhosted" "SEPAL_SECRET" "1234567890123456"}
+        basemap #(:basemap (:process (main/env-opts (merge env %))))]
+    (testing "none set leaves the default to the instance API"
+      (is (nil? (basemap {}))))
+    (testing "each source variable picks its mode"
+      (is (= {:mode :style-url :url "https://example.org/style.json"}
+             (basemap {"BASEMAP_STYLE_URL" "https://example.org/style.json"})))
+      (is (= {:mode :pmtiles :url "https://tiles.example.org/planet.pmtiles"
+              :assets-url "https://assets.example.org"}
+             (basemap {"BASEMAP_PMTILES_URL" "https://tiles.example.org/planet.pmtiles"
+                       "BASEMAP_ASSETS_URL" "https://assets.example.org"})))
+      (is (= {:mode :proxy :upstream "/srv/planet.pmtiles" :cache-dir "/tmp/sepal-selfhosted/tile-cache"}
+             (basemap {"BASEMAP_PROXY_UPSTREAM" "/srv/planet.pmtiles"})))
+      (is (= "/srv/tiles"
+             (:cache-dir (basemap {"BASEMAP_PROXY_UPSTREAM" "/srv/planet.pmtiles"
+                                   "BASEMAP_CACHE_DIR" "/srv/tiles"})))))
+    (testing "a blank value is unset"
+      (is (nil? (basemap {"BASEMAP_STYLE_URL" ""}))))
+    (testing "two sources are refused"
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo #"at most one"
+                            (basemap {"BASEMAP_STYLE_URL" "https://example.org/style.json"
+                                      "BASEMAP_PMTILES_URL" "https://tiles.example.org/planet.pmtiles"}))))
+    (testing "every mode satisfies ProcessOpts"
+      (doseq [vars [{"BASEMAP_STYLE_URL" "https://example.org/style.json"}
+                    {"BASEMAP_PMTILES_URL" "https://tiles.example.org/planet.pmtiles"}
+                    {"BASEMAP_PROXY_UPSTREAM" "/srv/planet.pmtiles"}]]
+        (is (m/validate instance/ProcessOpts (:process (main/env-opts (merge env vars)))) (pr-str vars))))))

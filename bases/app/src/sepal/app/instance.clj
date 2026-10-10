@@ -15,6 +15,7 @@
             [sepal.app.backup.core :as backup]
             [sepal.app.backup.local :as backup.local]
             [sepal.app.backup.protocols :as backup.p]
+            [sepal.app.basemap :as basemap]
             [sepal.app.routes.auth.routes :as auth.routes]
             [sepal.app.routes.setup.shared :as setup.shared]
             [sepal.database.interface :as db.i]
@@ -53,6 +54,8 @@
    [:log-level {:optional true} [:maybe :string]]
    [:extensions-library-path {:optional true} [:maybe :string]]
    [:wfo-synonym-ref-path {:optional true} [:maybe :string]]
+   ;; Omitted, the map uses basemap/default.
+   [:basemap {:optional true} basemap/Basemap]
    [:smtp {:optional true}
     [:maybe [:map {:closed true}
              [:host :string]
@@ -330,6 +333,7 @@
      ;; The path as well as the pool. The pool is nil until the file exists, and
      ;; the setup wizard needs somewhere to download it to.
      :synonym-ref-path (:wfo-synonym-ref-path opts)
+     :basemap (basemap/with-default (:basemap opts))
      ;; Everything already running in this process that no two instances may
      ;; share. Two instances on one database silently merge two gardens; two on
      ;; one slug silently share a cookie key and token secret; two on one backup
@@ -450,6 +454,8 @@
                         ;; downloads. One file per machine, so it comes from the
                         ;; process rather than from these instance opts.
                         :synonym-ref-path (:synonym-ref-path process)
+                        ;; One basemap per process: the operator's choice, not a garden's.
+                        :basemap (:basemap process)
                         :mail (:mail process)
                         ;; So a settings screen can reschedule the job it
                         ;; configures when it saves a change, rather than
