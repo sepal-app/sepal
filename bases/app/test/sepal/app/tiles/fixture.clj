@@ -34,8 +34,9 @@
   "The bytes of an archive holding `tiles`, a map of [z x y] to bytes. With
   :leaf? the root points at one leaf directory holding every entry, and with
   :leaf-size at leaves of that many entries each. With :gzip? directories are
-  gzipped, as Protomaps builds write them."
-  [tiles & {:keys [leaf? leaf-size gzip?]}]
+  gzipped, as Protomaps builds write them. :tile-compression is written to the
+  header as given, 1 (none) by default."
+  [tiles & {:keys [leaf? leaf-size gzip? tile-compression] :or {tile-compression 1}}]
   (let [sorted (sort-by key (update-keys tiles (fn [[z x y]] (pmtiles/tile-id z x y))))
         data (ByteArrayOutputStream.)
         entries (vec (for [[id ^bytes bs] sorted]
@@ -70,7 +71,7 @@
       (.putLong header n))
     (.put header (byte 1))                    ; clustered
     (.put header (byte (if gzip? 2 1)))       ; internal compression
-    (.put header (byte 1))                    ; tile compression: none
+    (.put header (byte tile-compression))     ; tile compression
     (.put header (byte 1))                    ; tile type: mvt
     (let [out (ByteArrayOutputStream.)]
       (.write out (.array header))

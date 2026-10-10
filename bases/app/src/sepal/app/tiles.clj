@@ -130,6 +130,11 @@
                     v (version-dir raw)
                     reader (pmtiles/open #(read-range upstream raw %1 %2))
                     meta (select-keys (:header reader) [:tile-compression :tile-type])]
+                ;; The tile route can only label uncompressed and gzipped tiles.
+                (when-not (#{1 2} (:tile-compression meta))
+                  (throw (ex-info "Unsupported tile compression"
+                                  {:reason :unsupported-tile-compression
+                                   :tile-compression (:tile-compression meta)})))
                 (fs/create-dirs (fs/path cache-dir v))
                 (spit (str (fs/path cache-dir v "meta.edn")) (pr-str meta))
                 (spit (str (fs/path cache-dir "current")) v)

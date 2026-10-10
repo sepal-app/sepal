@@ -152,6 +152,17 @@
       (is (= :unavailable (:status (tiles/tile source 1 1 0))))
       (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0)))))))
 
+(deftest test-unsupported-tile-compression
+  (doseq [compression [3 4]]
+    (fs/with-temp-dir [dir {}]
+      (let [path (fs/path dir "planet.pmtiles")
+            _ (fs/write-bytes path (fixture/archive {[0 0 0] (.getBytes "zero")} :tile-compression compression))
+            source (tiles/proxy-source {:upstream (str path) :cache-dir (str (fs/path dir "cache"))})]
+        (testing (str "tile compression " compression " is refused as a failed connect")
+          (is (= :unavailable (:status (tiles/tile source 0 0 0))))
+          (is (some? (:failed-at @(:state source))))
+          (is (not (fs/exists? (fs/path dir "cache" "current")))))))))
+
 (defn- with-server
   "Call `f` with the URL of a server on 127.0.0.1 that answers with `handle`, a
   function of the HttpExchange."
