@@ -11,6 +11,7 @@
             [sepal.database.interface :as db.i]
             [sepal.i18n.interface :refer [N_]]
             [sepal.search.interface :as search.i]
+            [sepal.spatial.interface :as spatial.i]
             [zodiac.core :as z]))
 
 ;; =============================================================================
@@ -52,8 +53,8 @@
    {:key :collection/country :header "collection_country" :column :c.country}
    {:key :collection/province :header "collection_province" :column :c.province}
    {:key :collection/locality :header "collection_locality" :column :c.locality}
-   {:key :collection-latitude :header "collection_latitude" :column [[[:ST_Y :c.geo_coordinates]] :collection_latitude]}
-   {:key :collection-longitude :header "collection_longitude" :column [[[:ST_X :c.geo_coordinates]] :collection_longitude]}
+   {:key :collection-latitude :header "collection_latitude" :column [[(spatial.i/y :c.geo_coordinates)] :collection_latitude]}
+   {:key :collection-longitude :header "collection_longitude" :column [[(spatial.i/x :c.geo_coordinates)] :collection_longitude]}
    {:key :collection/elevation :header "collection_elevation" :column :c.elevation}])
 
 ;; =============================================================================

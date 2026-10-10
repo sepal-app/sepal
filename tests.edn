@@ -27,6 +27,7 @@
                         "components/propagation/test"
                         "components/scheduler/test"
                         "components/search/test"
+                        "components/spatial/test"
                         "components/store/test"
                         "components/synonym/test"
                         "components/tag/test"

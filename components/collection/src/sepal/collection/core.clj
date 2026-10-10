@@ -4,6 +4,7 @@
             [next.jdbc.sql :as jdbc.sql]
             [sepal.collection.interface.spec :as spec]
             [sepal.database.interface :as db.i]
+            [sepal.spatial.interface :as spatial.i]
             [sepal.store.interface :as store.i]))
 
 (def ^:private select-columns
@@ -18,9 +19,9 @@
    :province
    :locality
    [[:json_object
-     [:inline "lat"] [:ST_Y :geo_coordinates]
-     [:inline "lng"] [:ST_X :geo_coordinates]
-     [:inline "srid"] [:ST_SRID :geo_coordinates]]
+     [:inline "lat"] (spatial.i/y :geo_coordinates)
+     [:inline "lng"] (spatial.i/x :geo_coordinates)
+     [:inline "srid"] (spatial.i/srid :geo_coordinates)]
     :collection__geo_coordinates]
    :geo_uncertainty
    :elevation
@@ -30,7 +31,7 @@
 (defn- build-geo-coordinates
   "Build MakePoint SQL expression from geo-coordinates map."
   [{:keys [lat lng srid] :or {srid spec/default-srid}}]
-  [:MakePoint lng lat srid])
+  (spatial.i/point lng lat srid))
 
 (defn- prepare-insert-data
   "Prepare data for insert, handling geo-coordinates specially."

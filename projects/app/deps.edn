@@ -24,6 +24,7 @@
         poly/scheduler {:local/root "../../components/scheduler"}
         poly/search {:local/root "../../components/search"}
         poly/settings {:local/root "../../components/settings"}
+        poly/spatial {:local/root "../../components/spatial"}
         poly/store {:local/root "../../components/store"}
         poly/synonym {:local/root "../../components/synonym"}
         poly/tag {:local/root "../../components/tag"}
