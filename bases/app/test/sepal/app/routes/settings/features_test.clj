@@ -14,7 +14,7 @@
 (use-fixtures :each
   (fn [t]
     (t)
-    (doseq [k ["features.observations" "features.propagation" "features.media" "features.tags"]]
+    (doseq [k ["features.observations" "features.propagation" "features.media" "features.tags" "features.map"]]
       (settings.i/delete! *db* k))))
 
 (defn- session-as [role]
@@ -34,7 +34,7 @@
   (let [{:keys [response]} (peri/request (session-as :admin) "/settings/features")
         body (Jsoup/parse ^String (:body response))]
     (is (= 200 (:status response)))
-    (doseq [field ["observations" "propagation" "media" "tags"]]
+    (doseq [field ["observations" "propagation" "media" "tags" "map"]]
       (is (some? (.selectFirst body (str "input#" field "[checked]"))) field))))
 
 (deftest test-turning-features-off
@@ -44,7 +44,8 @@
       (is (= {"features.observations" "on"
               "features.propagation" "off"
               "features.media" "on"
-              "features.tags" "off"}
+              "features.tags" "off"
+              "features.map" "off"}
              (settings.i/get-values *db* "features")))
       (let [{:keys [response]} (peri/follow-redirect sess)
             body (Jsoup/parse ^String (:body response))]

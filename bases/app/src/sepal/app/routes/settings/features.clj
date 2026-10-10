@@ -21,7 +21,9 @@
     :media [(trc "navigation" "Media")
             (tr "Hides the Media section and the Media tabs on taxa, accessions, material and locations.")]
     :tags [(tr "Tags")
-           (tr "Hides the Tags section, the Tags tabs, the tag search filter, and adding or removing tags on lists. While it is off, the accession and taxon lists have no row selection.")]))
+           (tr "Hides the Tags section, the Tags tabs, the tag search filter, and adding or removing tags on lists. While it is off, the accession and taxon lists have no row selection.")]
+    :map [(tr "Map")
+          (tr "Hides the Map view on the accession list. Searching by country, province, collector and collection date still works.")]))
 
 (defn- feature-checkbox
   "A bare wrapping label, like the strict checkboxes on the Codes page."
@@ -68,7 +70,8 @@
    [:observations {:optional true} [:maybe :string]]
    [:propagation {:optional true} [:maybe :string]]
    [:media {:optional true} [:maybe :string]]
-   [:tags {:optional true} [:maybe :string]]])
+   [:tags {:optional true} [:maybe :string]]
+   [:map {:optional true} [:maybe :string]]])
 
 (defn- ->settings [data]
   (into {} (for [feature features/all]

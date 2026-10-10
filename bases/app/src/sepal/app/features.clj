@@ -12,7 +12,7 @@
 
 (def all
   "Every feature that can be turned off, in the order Settings lists them."
-  [:observations :propagation :media :tags])
+  [:observations :propagation :media :tags :map])
 
 (defn setting-key
   "The settings row holding a feature's flag. \"off\" turns it off; any other
