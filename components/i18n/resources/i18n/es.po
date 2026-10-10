@@ -759,7 +759,7 @@ msgstr "No silvestre"
 msgid "Unknown"
 msgstr "Desconocido"
 
-#. i18n: Accessions with collection coordinates out of all the search found, as in "312 of 1,040 results have coordinates"
+#. i18n: %1 is how many of the search's results have collection coordinates, %2 how many results there are, as in "312 of 1,040 results have coordinates"
 #: bases/app/src/sepal/app/routes/accession/map.clj:93
 msgid "%1 of %2 results have coordinates"
 msgstr "%1 de %2 resultados tienen coordenadas"

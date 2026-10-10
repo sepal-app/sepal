@@ -89,7 +89,7 @@
   [:div {:class "spl-map-view"}
    [:div {:class "spl-map-bar"}
     [:p {:class "spl-map-status"}
-     ;; i18n: Accessions with collection coordinates out of all the search found, as in "312 of 1,040 results have coordinates"
+     ;; i18n: %1 is how many of the search's results have collection coordinates, %2 how many results there are, as in "312 of 1,040 results have coordinates"
      (tr "%1 of %2 results have coordinates" (format-number located) (format-number total))]
     [:ul {:class "spl-map-key" :aria-label (tr "Provenance")}
      (for [[category label] categories]
