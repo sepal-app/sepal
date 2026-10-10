@@ -14,6 +14,7 @@
             [sepal.app.routes.accession.detail.tags :as detail-tags]
             [sepal.app.routes.accession.export :as export]
             [sepal.app.routes.accession.index :as index]
+            [sepal.app.routes.accession.map :as accession.map]
             [sepal.app.routes.accession.next-code :as next-code]
             [sepal.app.routes.accession.panel :as panel]
             [sepal.app.routes.accession.provenance-suggestion :as provenance-suggestion]
@@ -36,6 +37,12 @@
      :permission accession.perm/view
      :conflicting true
      :get #'export/handler}]
+   ["/map/"
+    {:name routes/map-data
+     :feature :map
+     :permission accession.perm/view
+     :conflicting true
+     :get #'accession.map/handler}]
    ["/next-code/"
     {:name routes/next-code
      :conflicting true

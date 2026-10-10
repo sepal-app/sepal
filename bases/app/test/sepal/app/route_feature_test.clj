@@ -25,6 +25,7 @@
    "/material/:id/observations/:observation-id/" :observations
    "/location/:id/observations/" :observations
    "/location/:id/observations/:observation-id/" :observations
+   "/accession/map/" :map
    "/accession/:id/media/" :media
    "/location/:id/media/" :media
    "/material/:id/media/" :media
