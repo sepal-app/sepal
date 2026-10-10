@@ -5,7 +5,7 @@
             [sepal.app.routes.tiles.tile :as tile]
             [sepal.app.test :as app.test]
             [sepal.app.test.fixtures :as tf]
-            [sepal.app.test.system :refer [*db* default-system-fixture]]
+            [sepal.app.test.system :refer [*app* *db* default-system-fixture]]
             [sepal.app.tiles :as tiles]
             [sepal.app.tiles.fixture :as fixture]
             [sepal.user.interface :as user.i]
@@ -19,6 +19,11 @@
     (fn [{:keys [user]}]
       (let [sess (app.test/login (:user/email user) "testpassword123")]
         (is (= 404 (:status (:response (peri/request sess "/tiles/0/0/0")))))))))
+
+(deftest test-needs-a-login
+  (let [{:keys [response]} (peri/request (peri/session *app*) "/tiles/0/0/0")]
+    (is (= 303 (:status response)))
+    (is (= "/login" (get-in response [:headers "Location"])))))
 
 (deftest test-handler
   (fs/with-temp-dir [dir {}]
