@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sepal\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-10-10 09:09-0400\n"
+"PO-Revision-Date: 2026-10-10 11:32-0400\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: es\n"
@@ -325,6 +325,7 @@ msgid "Who gathered this material, when, and from what."
 msgstr "Quién recolectó este material, cuándo y de qué."
 
 #: bases/app/src/sepal/app/routes/accession/detail/collection.clj:36
+#: components/accession/src/sepal/accession/interface/search.clj:76
 msgid "Collector"
 msgstr "Recolector"
 
@@ -359,8 +360,8 @@ msgstr "Comentarios"
 #: bases/app/src/sepal/app/routes/propagation/form.clj:116
 #: bases/app/src/sepal/app/routes/propagation/index.clj:152
 #: bases/app/src/sepal/app/routes/propagation/panel.clj:75
-#: components/accession/src/sepal/accession/interface/search.clj:66
-#: components/accession/src/sepal/accession/interface/search.clj:73
+#: components/accession/src/sepal/accession/interface/search.clj:88
+#: components/accession/src/sepal/accession/interface/search.clj:95
 #: components/material/src/sepal/material/interface/search.clj:82
 #: components/observation/src/sepal/observation/interface/search.clj:55
 #: components/propagation/src/sepal/propagation/interface/search.clj:33
@@ -378,6 +379,7 @@ msgstr "Dónde se recolectó, en palabras."
 #: bases/app/src/sepal/app/routes/contact/index.clj:64
 #: bases/app/src/sepal/app/routes/contact/panel.clj:69
 #: bases/app/src/sepal/app/routes/settings/organization.clj:88
+#: components/accession/src/sepal/accession/interface/search.clj:66
 msgid "Country"
 msgstr "País"
 
@@ -540,12 +542,12 @@ msgstr "No se ha podido añadir la etiqueta."
 msgid "The tag could not be removed."
 msgstr "No se ha podido eliminar la etiqueta."
 
-#: bases/app/src/sepal/app/routes/accession/export.clj:66
+#: bases/app/src/sepal/app/routes/accession/export.clj:67
 #: bases/app/src/sepal/app/routes/material/export.clj:53
 msgid "Include taxon (name, author, rank)"
 msgstr "Incluir taxón (nombre, autor, rango)"
 
-#: bases/app/src/sepal/app/routes/accession/export.clj:68
+#: bases/app/src/sepal/app/routes/accession/export.clj:69
 msgid "Include collection data (collector, locality, coordinates)"
 msgstr "Incluir datos de recolección (recolector, localidad, coordenadas)"
 
@@ -1436,7 +1438,7 @@ msgstr "No se eliminó ninguna etiqueta."
 #: bases/app/src/sepal/app/routes/bulk_tags.clj:110
 #: bases/app/src/sepal/app/routes/tag/form.clj:19
 #: bases/app/src/sepal/app/ui/tag.clj:49
-#: components/accession/src/sepal/accession/interface/search.clj:94
+#: components/accession/src/sepal/accession/interface/search.clj:116
 #: components/material/src/sepal/material/interface/search.clj:89
 #: components/taxon/src/sepal/taxon/interface/search.clj:121
 msgid "Tag"
@@ -1615,6 +1617,7 @@ msgstr "Empresa"
 
 #: bases/app/src/sepal/app/routes/contact/index.clj:66
 #: bases/app/src/sepal/app/routes/contact/panel.clj:67
+#: components/accession/src/sepal/accession/interface/search.clj:71
 msgid "Province"
 msgstr "Provincia"
 
@@ -2600,7 +2603,7 @@ msgstr "Última copia de seguridad: %1"
 
 #: bases/app/src/sepal/app/routes/settings/backups/index.clj:91
 #: bases/app/src/sepal/app/routes/settings/codes.clj:105
-#: bases/app/src/sepal/app/routes/settings/features.clj:53
+#: bases/app/src/sepal/app/routes/settings/features.clj:55
 #: bases/app/src/sepal/app/routes/settings/organization.clj:99
 #: bases/app/src/sepal/app/routes/settings/profile.clj:51
 msgid "Save changes"
@@ -2612,7 +2615,7 @@ msgstr "Nombre de archivo"
 
 #: bases/app/src/sepal/app/routes/settings/backups/index.clj:114
 #: bases/app/src/sepal/app/ui/table.clj:216
-#: components/accession/src/sepal/accession/interface/search.clj:102
+#: components/accession/src/sepal/accession/interface/search.clj:124
 #: components/contact/src/sepal/contact/interface/search.clj:50
 #: components/location/src/sepal/location/interface/search.clj:81
 #: components/material/src/sepal/material/interface/search.clj:97
@@ -2645,7 +2648,7 @@ msgstr "Todavía no hay copias de seguridad."
 
 #: bases/app/src/sepal/app/routes/settings/backups/index.clj:147
 #: bases/app/src/sepal/app/routes/settings/codes.clj:111
-#: bases/app/src/sepal/app/routes/settings/features.clj:59
+#: bases/app/src/sepal/app/routes/settings/features.clj:61
 #: bases/app/src/sepal/app/routes/settings/layout.clj:39
 #: bases/app/src/sepal/app/routes/settings/organization.clj:105
 #: bases/app/src/sepal/app/routes/settings/users/index.clj:181
@@ -2778,13 +2781,25 @@ msgstr ""
 "esté desactivada, las listas de accesiones y taxones no permiten seleccionar "
 "filas."
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:48
+#: bases/app/src/sepal/app/routes/settings/features.clj:25
+msgid "Map"
+msgstr "Mapa"
+
+#: bases/app/src/sepal/app/routes/settings/features.clj:26
+msgid ""
+"Hides the Map view on the accession list. Searching by country, province, "
+"collector and collection date still works."
+msgstr ""
+"Oculta la vista de mapa en la lista de accesiones. La búsqueda por país, "
+"provincia, recolector y fecha de recolección sigue funcionando."
+
+#: bases/app/src/sepal/app/routes/settings/features.clj:50
 #: bases/app/src/sepal/app/ui/page.clj:187
 #: bases/app/src/sepal/app/ui/tabs.clj:55
 msgid "Sections"
 msgstr "Secciones"
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:49
+#: bases/app/src/sepal/app/routes/settings/features.clj:51
 msgid ""
 "Turn off a section your garden does not use. Its records are kept, and a "
 "record linked from Activity opens read-only."
@@ -2792,16 +2807,16 @@ msgstr ""
 "Desactive una sección que su jardín no utilice. Sus registros se conservan y "
 "un registro enlazado desde Actividad se abre en modo de solo lectura."
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:60
+#: bases/app/src/sepal/app/routes/settings/features.clj:62
 #: bases/app/src/sepal/app/routes/settings/layout.clj:49
 msgid "Features"
 msgstr "Funciones"
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:92
+#: bases/app/src/sepal/app/routes/settings/features.clj:95
 msgid "Feature settings updated successfully"
 msgstr "La configuración de las funciones se ha actualizado correctamente"
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:95
+#: bases/app/src/sepal/app/routes/settings/features.clj:98
 msgid "Could not save the feature settings"
 msgstr "No se pudo guardar la configuración de las funciones"
 
@@ -4342,7 +4357,7 @@ msgid "Select all loaded rows"
 msgstr "Seleccionar todas las filas cargadas"
 
 #: bases/app/src/sepal/app/ui/table.clj:217
-#: components/accession/src/sepal/accession/interface/search.clj:106
+#: components/accession/src/sepal/accession/interface/search.clj:128
 #: components/contact/src/sepal/contact/interface/search.clj:54
 #: components/location/src/sepal/location/interface/search.clj:85
 #: components/material/src/sepal/material/interface/search.clj:101
@@ -4415,13 +4430,17 @@ msgstr "Privado"
 msgid "Taxon Rank"
 msgstr "Rango taxonómico"
 
-#: components/accession/src/sepal/accession/interface/search.clj:82
+#: components/accession/src/sepal/accession/interface/search.clj:81
+msgid "Collected"
+msgstr "Recolectado"
+
+#: components/accession/src/sepal/accession/interface/search.clj:104
 #: components/location/src/sepal/location/interface/search.clj:69
 #: components/taxon/src/sepal/taxon/interface/search.clj:74
 msgid "Material Type"
 msgstr "Tipo de material"
 
-#: components/accession/src/sepal/accession/interface/search.clj:88
+#: components/accession/src/sepal/accession/interface/search.clj:110
 #: components/location/src/sepal/location/interface/search.clj:75
 #: components/taxon/src/sepal/taxon/interface/search.clj:82
 msgid "Material Status"
