@@ -61,8 +61,8 @@
     (fn [{:keys [user ed50]}]
       (let [{:keys [geometry properties]} (get (features user "") (:accession/id ed50))
             [lng lat] (:coordinates geometry)]
-        (is (< (abs (- 2.3487263930733024 lng)) 1e-9))
-        (is (< (abs (- 48.84908835178697 lat)) 1e-9))
+        (is (< (abs (- 2.3487263930733024 lng)) 1e-4))
+        (is (< (abs (- 48.84908835178697 lat)) 1e-4))
         (is (= 4230 (:srid properties)))))))
 
 (deftest test-search-narrows-the-points

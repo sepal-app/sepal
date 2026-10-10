@@ -23,9 +23,10 @@
     (is (= {:point/x -88.77 :point/y 17.25 :point/srid 4326}
            (converted -88.77 17.25 4326))))
   (testing "ED50 converts to the position SpatiaLite's full table gives"
+    ;; Within about 10 m: the result follows the installed PROJ version.
     (let [{:point/keys [x y srid]} (converted 2.35 48.85 4230)]
-      (is (< (abs (- 2.3487263930733024 x)) 1e-9))
-      (is (< (abs (- 48.84908835178697 y)) 1e-9))
+      (is (< (abs (- 2.3487263930733024 x)) 1e-4))
+      (is (< (abs (- 48.84908835178697 y)) 1e-4))
       (is (= 4326 srid))))
   (testing "an SRID with no definition is returned as stored rather than failing"
     (is (= {:point/x 1.0 :point/y 2.0 :point/srid 5102}
