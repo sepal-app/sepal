@@ -6,20 +6,28 @@ import type { MapHandle } from "~/js/map"
  * reconnects it in the same task, so only a real removal tears the map down.
  */
 class SepalMap extends HTMLElement {
-    handle?: Promise<MapHandle>
+    handle?: Promise<MapHandle | undefined>
 
     connectedCallback() {
         if (this.handle) {
-            this.handle.then((h) => h.map.resize())
+            this.handle.then((h) => h?.map.resize())
             return
         }
-        this.handle = import("~/js/map").then((m) => m.mount(this))
+        // No WebGL or a failed chunk load: warn, and let a later connect try again.
+        const handle: Promise<MapHandle | undefined> = import("~/js/map")
+            .then((m) => m.mount(this))
+            .catch((error) => {
+                console.warn("Could not show the map", error)
+                if (this.handle === handle) this.handle = undefined
+                return undefined
+            })
+        this.handle = handle
     }
 
     disconnectedCallback() {
         queueMicrotask(() => {
             if (this.isConnected || !this.handle) return
-            this.handle.then((h) => h.remove())
+            this.handle.then((h) => h?.remove())
             this.handle = undefined
         })
     }
