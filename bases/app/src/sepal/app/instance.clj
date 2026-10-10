@@ -18,6 +18,7 @@
             [sepal.app.basemap :as basemap]
             [sepal.app.routes.auth.routes :as auth.routes]
             [sepal.app.routes.setup.shared :as setup.shared]
+            [sepal.app.tiles :as tiles]
             [sepal.database.interface :as db.i]
             [sepal.i18n.interface :as i18n :refer [tr]]
             [sepal.mail.interface :as mail.i]
@@ -334,6 +335,9 @@
      ;; the setup wizard needs somewhere to download it to.
      :synonym-ref-path (:wfo-synonym-ref-path opts)
      :basemap (basemap/with-default (:basemap opts))
+     ;; One cache per process, shared by every garden on the machine.
+     :tile-source (let [b (basemap/with-default (:basemap opts))]
+                    (when (= :proxy (:mode b)) (tiles/proxy-source b)))
      ;; Everything already running in this process that no two instances may
      ;; share. Two instances on one database silently merge two gardens; two on
      ;; one slug silently share a cookie key and token secret; two on one backup
@@ -456,6 +460,7 @@
                         :synonym-ref-path (:synonym-ref-path process)
                         ;; One basemap per process: the operator's choice, not a garden's.
                         :basemap (:basemap process)
+                        :tile-source (:tile-source process)
                         :mail (:mail process)
                         ;; So a settings screen can reschedule the job it
                         ;; configures when it saves a change, rather than

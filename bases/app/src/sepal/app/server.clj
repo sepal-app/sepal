@@ -26,6 +26,7 @@
             [sepal.app.routes.setup.core :as setup]
             [sepal.app.routes.tag.core :as tag]
             [sepal.app.routes.taxon.core :as taxon]
+            [sepal.app.routes.tiles.core :as tiles]
             [sepal.database.interface :as db.i]
             [sepal.i18n.interface :refer [tr]]
             [zodiac.core :as z]
@@ -75,6 +76,7 @@
    ["/propagation" (propagation/routes)]
    ["/tag" (tag/routes)]
    ["/taxon" (taxon/routes)]
+   ["/tiles" (tiles/routes)]
    ["/media" (media/routes)]
    ["/settings" (settings/routes)]])
 

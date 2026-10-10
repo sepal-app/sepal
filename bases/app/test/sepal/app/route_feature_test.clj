@@ -15,7 +15,8 @@
   {"/observation/" :observations
    "/propagation/" :propagation
    "/media/" :media
-   "/tag/" :tags})
+   "/tag/" :tags
+   "/tiles/" :map})
 
 (def ^:private elsewhere
   "A feature's routes under another resource: its tab on a record, and its
