@@ -49,9 +49,9 @@ const satellite = {
 
 async function baseStyle(basemap: Basemap): Promise<StyleSpecification> {
     if (basemap.mode === "style-url") {
-        // A provider that is down leaves the points on a blank background.
+        // A provider that is down or hangs leaves the points on a blank background.
         try {
-            const response = await fetch(basemap.styleUrl)
+            const response = await fetch(basemap.styleUrl, { signal: AbortSignal.timeout(8000) })
             if (response.ok) return (await response.json()) as StyleSpecification
         } catch {
             // fall through
@@ -166,7 +166,8 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
         el.dataset.featureCount = String(points.features.length)
     }
 
-    map.on("load", () => {
+    // style.load, not load: load waits for the basemap's tiles, which may never come.
+    map.once("style.load", () => {
         map.addSource("satellite", {
             type: "raster",
             tiles: satellite.tiles,
