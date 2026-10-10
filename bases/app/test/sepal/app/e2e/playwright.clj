@@ -197,3 +197,9 @@
   (.click (.locator *page* selector)
           (doto (Locator$ClickOptions.)
             (.setForce true))))
+
+(defn click-at
+  "Click the page at viewport coordinates, for a canvas with no element to
+  target."
+  [x y]
+  (.click (.mouse *page*) (double x) (double y)))
