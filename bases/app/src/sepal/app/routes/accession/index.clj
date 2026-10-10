@@ -12,6 +12,7 @@
             [sepal.app.routes.accession.bulk :as accession.bulk]
             [sepal.app.routes.accession.export :as export]
             [sepal.app.routes.accession.form :as accession.form]
+            [sepal.app.routes.accession.map :as accession.map]
             [sepal.app.routes.accession.routes :as accession.routes]
             [sepal.app.routes.taxon.routes :as taxon.routes]
             [sepal.app.ui.combobox :as ui.combobox]
@@ -154,17 +155,19 @@
                                         :create-href (z/url-for accession.routes/new)
                                         :create-label (tr "New accession"))}))))
 
-(defn render [& {:keys [bulk field-options viewer href page page-size rows search-query table-opts taxon total]}]
+(defn render [& {:keys [bulk field-options viewer href map-on? map-view page page-size rows search-query table-opts taxon total]}]
   (ui.page/page
     :content (pages.list/page-content-with-panel
                :content [:div
-                         (table :href href
-                                :page page
-                                :page-size page-size
-                                :rows rows
-                                :total total
-                                :search-query search-query
-                                :table-opts table-opts)
+                         (if map-view
+                           (accession.map/view (assoc map-view :total total))
+                           (table :href href
+                                  :page page
+                                  :page-size page-size
+                                  :rows rows
+                                  :total total
+                                  :search-query search-query
+                                  :table-opts table-opts))
                          ;; Export modal (hidden until triggered)
                          (ui.export/export-modal
                            :total total
@@ -176,10 +179,12 @@
                                 :fields field-options
                                 ;; i18n: Keep "taxon:", "provenance:" and "wild" in English; they are search syntax
                                 :placeholder (tr "Search... (e.g., taxon:Quercus provenance:wild)")
-                                :page page
-                                :page-size page-size
+                                :page (if map-view 1 page)
+                                :page-size (if map-view total page-size)
                                 :total total
-                                :actions (ui.export/export-button))
+                                :actions (list (when map-on?
+                                                 (accession.map/view-toggle (if map-view "map" "list")))
+                                               (ui.export/export-button)))
                :bulk bulk)
     :breadcrumbs (cond-> []
                    taxon (conj [:a {:href (z/url-for taxon.routes/index)}
@@ -196,6 +201,7 @@
    [:page {:default 1} :int]
    [:page-size {:default 25} :int]
    [:q :string]
+   [:view {:optional true} :string]
    ;; Legacy params for backwards compatibility
    [:supplier-contact-id {:optional true} :int]
    [:taxon-id {:optional true} :int]])
@@ -223,6 +229,8 @@
         ;; Normalize legacy params into search query
         q (normalize-query decoded-params)
         ast (features/parse-search q)
+        map-on? (features/enabled? :map)
+        map-view? (and map-on? (= "map" (:view decoded-params)))
 
         ;; Base statement with joins needed for display columns
         ;; (taxon name is shown in table)
@@ -236,15 +244,17 @@
         ;; Execute queries
         total (db.i/count-bounded db stmt)
         view (list-view/resolve request :accession (table-columns timezone))
-        rows (db.i/execute-bounded! db (-> stmt
-                                           (list-query/with-columns (:columns view) (:sort view))
-                                           (assoc :limit page-size
-                                                  :offset offset
-                                                  :order-by (list-query/order-by
-                                                              (:sort view)
-                                                              {:relevance (search.i/relevance-order :accession ast)
-                                                               :default [[:a.code :asc]]
-                                                               :tiebreak [:a.id :asc]}))))
+        rows (if map-view?
+               []
+               (db.i/execute-bounded! db (-> stmt
+                                             (list-query/with-columns (:columns view) (:sort view))
+                                             (assoc :limit page-size
+                                                    :offset offset
+                                                    :order-by (list-query/order-by
+                                                                (:sort view)
+                                                                {:relevance (search.i/relevance-order :accession ast)
+                                                                 :default [[:a.code :asc]]
+                                                                 :tiebreak [:a.id :asc]})))))
         ;; Tags are this list's only bulk action.
         bulk? (and (authz/user-has-permission? viewer accession.perm/edit)
                    (features/enabled? :tags))
@@ -293,6 +303,11 @@
                 :bulk (when bulk? (accession.bulk/action-bar))
                 :field-options (features/field-options :accession)
                 :href (list-view/href view uri q :page page)
+                :map-on? map-on?
+                :map-view (when map-view?
+                            {:q q
+                             :located (db.i/count-bounded db (accession.map/statement ast timezone))
+                             :basemap (:basemap context)})
                 :rows rows
                 :page page
                 :page-size page-size

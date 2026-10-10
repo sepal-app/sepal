@@ -256,3 +256,46 @@
       (let [sess (app.test/login (:user/email user) "testpassword123")
             {:keys [response]} (peri/request sess "/accession/" :params {:q "supplier:Nobody country:Belize"})]
         (is (= 200 (:status response)))))))
+
+(defn- page [user path params]
+  (let [sess (app.test/login (:user/email user) "testpassword123")]
+    (-> (peri/request sess path :params params) :response :body Jsoup/parse)))
+
+(deftest test-map-view
+  (tf/testing "view=map renders the map instead of the table"
+    (merge (fixtures)
+           {[::coll.i/factory :key/collection] {:db *db* :accession (ig/ref :key/accession)
+                                                :geo-coordinates {:lat 17.25 :lng -88.77 :srid 4326}}})
+    (fn [{:keys [user accession]}]
+      (let [q (str "id:" (:accession/id accession))
+            body (page user "/accession/" {:q q :view "map"})
+            el (.selectFirst body "sepal-map#accession-map")]
+        (is (nil? (.selectFirst body "table.spl-table")))
+        (is (some? el))
+        (is (= "true" (.attr el "hx-preserve")))
+        (is (= "accession-map-src" (.attr el "data-src-from")))
+        (is (re-find #"\"mode\":\"style-url\"" (.attr el "data-basemap")))
+        (is (= (str "/accession/map/?q=id%3A" (:accession/id accession))
+               (.attr (.selectFirst body "#accession-map-src") "data-src")))
+        (is (= "1 of 1 results have coordinates"
+               (.text (.selectFirst body ".spl-map-status"))))))))
+
+(deftest test-view-toggle
+  (tf/testing "the toolbar offers List and Map, and the list has no map"
+    (fixtures)
+    (fn [{:keys [user]}]
+      (let [body (page user "/accession/" {})]
+        (is (= ["List" "Map"] (mapv #(.text %) (.select body ".spl-segmented button"))))
+        (is (some? (.selectFirst body "input[type=hidden][name=view][disabled]"))
+            "the list's own URL does not grow a view parameter")
+        (is (nil? (.selectFirst body "sepal-map")))))))
+
+(deftest test-map-turned-off
+  (tf/testing "with the map off there is no toggle, and view=map shows the list"
+    (fixtures)
+    (fn [{:keys [user]}]
+      (app.test/with-features-off *db* [:map]
+        #(let [body (page user "/accession/" {:view "map"})]
+           (is (nil? (.selectFirst body ".spl-segmented")))
+           (is (nil? (.selectFirst body "sepal-map")))
+           (is (some? (.selectFirst body "table.spl-table"))))))))

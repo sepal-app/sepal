@@ -59,6 +59,11 @@
   --color-danger-bg: #F6E7E5;
   --color-neutral: #4A5C57;
   --color-neutral-bg: #EEF2F1;
+  /* Map point categories, the dataviz reference palette's first three slots:
+   * distinct over all pairs under colour-vision deficiencies. */
+  --color-map-wild: #2a78d6;
+  --color-map-not-wild: #eb6834;
+  --color-map-unknown: #1baf7a;
 
   /* Faces. Sans for the interface, serif italic for the italicised part of a
    * scientific name, mono for identifiers. Self-hosted; see main.css. */

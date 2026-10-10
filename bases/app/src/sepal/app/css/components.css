@@ -1789,6 +1789,47 @@
 .spl-segmented button[aria-pressed="true"] {
   background: var(--color-brand-tint);
   color: var(--color-brand);
+
+/* The accession list's map view: status and key above a map that takes the
+ * rest of the list's height. */
+.spl-map-view { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.spl-map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.spl-map-status { font: 400 13px/1.4 var(--font-sans); color: var(--color-text-muted); }
+.spl-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--color-text-soft);
+}
+.spl-map-key li { display: inline-flex; align-items: center; gap: 6px; }
+.spl-map-swatch { width: 10px; height: 10px; border-radius: var(--radius-pill); }
+.spl-map-swatch--wild { background: var(--color-map-wild); }
+.spl-map-swatch--not-wild { background: var(--color-map-not-wild); }
+.spl-map-swatch--unknown { background: var(--color-map-unknown); }
+.spl-map {
+  display: block;
+  flex: 1;
+  min-height: 60vh;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button.spl-map-satellite {
+  width: auto;
+  padding: 0 8px;
+  font: 500 12px/1 var(--font-sans);
+}
+.spl-map-satellite[aria-pressed="true"] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand);
+}
 }
 
 /* The zoom view is a .spl-modal sized to the image rather than a form. The
