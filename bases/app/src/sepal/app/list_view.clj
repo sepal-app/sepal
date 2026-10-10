@@ -77,8 +77,9 @@
 (defn respond
   "A full page, as the handler returns it. When the sort came from the
   previous page, it is rendered here so htmx can be told to push the URL with
-  the sort, or the address bar would lose it."
-  [view body path q]
+  the sort, or the address bar would lose it. `extra` is added to that URL,
+  such as the list's :view."
+  [view body path q & {:as extra}]
   (if (:carried? view)
-    (assoc-in (z/html-response body) [:headers "HX-Push-Url"] (href view path q))
+    (assoc-in (z/html-response body) [:headers "HX-Push-Url"] (href view path q extra))
     body))

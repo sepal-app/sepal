@@ -315,4 +315,4 @@
                 :table-opts table-opts
                 :taxon taxon
                 :total total)
-        uri q))))
+        uri q (when map-view? {:view "map"})))))

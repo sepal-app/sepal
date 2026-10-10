@@ -280,6 +280,19 @@
         (is (= "1 of 1 results have coordinates"
                (.text (.selectFirst body ".spl-map-status"))))))))
 
+(deftest test-map-view-keeps-view-when-the-sort-is-carried
+  (tf/testing "a search from the map view pushes a URL that stays on the map"
+    (fixtures)
+    (fn [{:keys [user]}]
+      (let [sess (app.test/login (:user/email user) "testpassword123")
+            response (get-page sess {:q "querc" :view "map"}
+                               :headers {"hx-request" "true"
+                                         "hx-trigger" "list-toolbar"
+                                         "hx-current-url" "http://localhost/accession/?q=quer&sort=received&dir=desc&view=map"})
+            pushed (get-in response [:headers "HX-Push-Url"])]
+        (is (re-find #"sort=received" pushed))
+        (is (re-find #"view=map" pushed))))))
+
 (deftest test-view-toggle
   (tf/testing "the toolbar offers List and Map, and the list has no map"
     (fixtures)
