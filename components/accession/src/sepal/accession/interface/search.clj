@@ -59,6 +59,28 @@
                   :label (N_ "Supplier")
                   :joins [[:contact :c] [:= :c.id :a.supplier_contact_id]]}
 
+    ;; Related: collection, one per accession. Aliased col because c is the
+    ;; supplier contact.
+    :country {:column :col.country
+              :type :text
+              :label (N_ "Country")
+              :joins [[:collection :col] [:= :col.accession_id :a.id]]}
+
+    :province {:column :col.province
+               :type :text
+               :label (N_ "Province")
+               :joins [[:collection :col] [:= :col.accession_id :a.id]]}
+
+    :collector {:column :col.collector
+                :type :text
+                :label (N_ "Collector")
+                :joins [[:collection :col] [:= :col.accession_id :a.id]]}
+
+    :collected {:column :col.collected_date
+                :type :date
+                :label (N_ "Collected")
+                :joins [[:collection :col] [:= :col.accession_id :a.id]]}
+
     ;; Related: location (through material). A location filter covers its
     ;; sub-locations; see loc.i/subtree-filter.
     :location    {:column :l.code

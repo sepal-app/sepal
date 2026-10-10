@@ -7,6 +7,7 @@
             [sepal.app.test :as app.test]
             [sepal.app.test.fixtures :as tf]
             [sepal.app.test.system :refer [*db* default-system-fixture]]
+            [sepal.collection.interface :as coll.i]
             [sepal.contact.interface :as contact.i]
             [sepal.settings.interface :as settings.i]
             [sepal.taxon.interface :as taxon.i]
@@ -225,3 +226,33 @@
         (is (some? (.selectFirst editor-page ".spl-bulk-bar")))
         (is (some? (.selectFirst (rows-partial as-editor)
                                  "tr.spl-row td.spl-col--select input[data-select-row]")))))))
+
+(deftest test-collection-fields-filter-the-list
+  (tf/testing "country:, province:, collector: and collected: search the collection"
+    {[::user.i/factory :key/user] {:db *db* :password "testpassword123" :role :editor}
+     [::taxon.i/factory :key/taxon] {:db *db*}
+     [::accession.i/factory :key/belize] {:db *db* :taxon (ig/ref :key/taxon)}
+     [::accession.i/factory :key/panama] {:db *db* :taxon (ig/ref :key/taxon)}
+     [::coll.i/factory :key/belize-collection] {:db *db* :accession (ig/ref :key/belize)
+                                                :country "Belize" :province "Cayo"
+                                                :collector "Ada Lovelace" :collected-date "2021-05-01"}
+     [::coll.i/factory :key/panama-collection] {:db *db* :accession (ig/ref :key/panama)
+                                                :country "Panama" :province "Colón"
+                                                :collector "Grace Hopper" :collected-date "2019-03-01"}}
+    (fn [{:keys [user belize panama]}]
+      (let [sess (app.test/login (:user/email user) "testpassword123")
+            codes (fn [q]
+                    (-> (peri/request sess "/accession/" :params {:q q})
+                        :response app.test/parse-body app.test/first-cells set))]
+        (doseq [q ["country:Belize" "province:Cayo" "collector:Lovelace" "collected:>=2020-01-01"]]
+          (let [found (codes q)]
+            (is (contains? found (:accession/code belize)) q)
+            (is (not (contains? found (:accession/code panama))) q)))))))
+
+(deftest test-collection-and-supplier-filters-combine
+  (tf/testing "the collection join does not collide with the supplier's alias"
+    (fixtures)
+    (fn [{:keys [user]}]
+      (let [sess (app.test/login (:user/email user) "testpassword123")
+            {:keys [response]} (peri/request sess "/accession/" :params {:q "supplier:Nobody country:Belize"})]
+        (is (= 200 (:status response)))))))
