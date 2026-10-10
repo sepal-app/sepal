@@ -28,7 +28,7 @@
     (testing (pr-str opts)
       (let [r (reader (fixture/archive tiles opts))]
         (doseq [[[z x y] bs] tiles]
-          (is (= (seq bs) (seq (pmtiles/tile-bytes r z x y))) [z x y]))
+          (is (= (seq bs) (seq (pmtiles/tile-bytes r z x y))) (pr-str [z x y])))
         (is (nil? (pmtiles/tile-bytes r 2 0 0)) "a tile the archive does not hold")))))
 
 (deftest test-refuses-other-files

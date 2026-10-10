@@ -8,35 +8,60 @@
             [clojure.tools.logging :as log]
             [hato.client :as http]
             [sepal.app.tiles.pmtiles :as pmtiles])
-  (:import [java.io RandomAccessFile]))
+  (:import [java.io RandomAccessFile]
+           [java.security MessageDigest]))
 
 (defprotocol Upstream
-  (version [this] "A name for this build of the archive, safe as a directory name.")
-  (read-range [this offset length] "Up to `length` bytes from `offset`."))
+  (version [this] "A string naming this build of the archive.")
+  (read-range [_ offset length] "Up to `length` bytes from `offset`."))
 
-(defn- safe-name [s]
-  (not-empty (str/replace (str s) #"[^A-Za-z0-9._-]" "")))
+(def ^:private request-timeout-ms 15000)
 
-(defrecord HttpUpstream [url]
+(def ^:private retry-after-ms
+  "How long a failed connection is not retried."
+  30000)
+
+(defn version-dir
+  "The cache directory name for a version string, which may be any text."
+  [v]
+  (let [md (MessageDigest/getInstance "SHA-1")]
+    (apply str (map #(format "%02x" %) (.digest md (.getBytes (str v) "UTF-8"))))))
+
+(defn- changed [message data]
+  (ex-info message (assoc data :reason :changed)))
+
+(defrecord HttpUpstream [url client etag]
   Upstream
   (version [_]
-    (let [{:keys [headers]} (http/head url {:connect-timeout 5000})]
-      (or (safe-name (get headers "etag"))
-          (safe-name (str (get headers "last-modified") "-" (get headers "content-length")))
-          "unversioned")))
+    (let [{:keys [headers]} (http/head url {:http-client client :timeout request-timeout-ms})
+          tag (get headers "etag")]
+      (reset! etag tag)
+      (or tag
+          (str (get headers "last-modified") "-" (get headers "content-length")))))
   (read-range [_ offset length]
-    (let [{:keys [status body]} (http/get url {:headers {"range" (format "bytes=%d-%d" offset (+ offset length -1))}
-                                               :as :byte-array
-                                               :connect-timeout 5000})]
-      (when-not (= 206 status)
-        (throw (ex-info "The tile upstream ignored a range request" {:reason :no-range :status status})))
-      body)))
+    (let [tag @etag
+          {:keys [status body]}
+          (http/get url {:http-client client
+                         :timeout request-timeout-ms
+                         :as :stream
+                         :throw-exceptions? false
+                         :headers (cond-> {"range" (format "bytes=%d-%d" offset (+ offset length -1))}
+                                    ;; A weak tag cannot be used to match a range.
+                                    (and tag (not (str/starts-with? tag "W/"))) (assoc "if-match" tag))})]
+      (with-open [^java.io.InputStream in body]
+        (case (int status)
+          206 (.readNBytes in (int length))
+          412 (throw (changed "The tile upstream changed" {:status status}))
+          (throw (ex-info "The tile upstream ignored a range request"
+                          {:reason :no-range :status status})))))))
 
-(defrecord FileUpstream [path]
+(defrecord FileUpstream [path opened]
   Upstream
   (version [_]
-    (str (fs/size path) "-" (.toMillis (fs/last-modified-time path))))
+    (reset! opened (str (fs/size path) "-" (.toMillis (fs/last-modified-time path)))))
   (read-range [_ offset length]
+    (when-not (= @opened (str (fs/size path) "-" (.toMillis (fs/last-modified-time path))))
+      (throw (changed "The tile archive changed" {:path (str path)})))
     (with-open [f (RandomAccessFile. (str path) "r")]
       (let [buf (byte-array (max 0 (min length (- (.length f) offset))))]
         (.seek f offset)
@@ -45,29 +70,40 @@
 
 (defn upstream [location]
   (if (re-find #"^https?://" location)
-    (->HttpUpstream location)
-    (->FileUpstream location)))
+    (->HttpUpstream location
+                    (http/build-http-client {:connect-timeout 5000 :redirect-policy :normal})
+                    (atom nil))
+    (->FileUpstream location (atom nil))))
 
 (defn proxy-source
   "Tiles from `location`, a URL, a path or an Upstream, cached under
-  `cache-dir`. Nothing is fetched until the first tile is asked for."
+  `cache-dir`. Nothing is fetched until a tile is missing from the cache."
   [{location :upstream :keys [cache-dir]}]
   {:upstream (if (string? location) (upstream location) location)
    :cache-dir cache-dir
    :state (atom nil)})
 
 (defn- connect!
-  "Open the archive and record its version as the current one."
+  "Open the archive and record its version as the current one. Nil when it
+  cannot be opened, and not tried again for `retry-after-ms`. Serialised, so
+  concurrent misses open the archive once."
   [{:keys [upstream cache-dir state]}]
   (locking state
-    (or @state
-        (let [v (version upstream)
-              reader (pmtiles/open #(read-range upstream %1 %2))
-              meta (select-keys (:header reader) [:tile-compression :tile-type])]
-          (fs/create-dirs (fs/path cache-dir v))
-          (spit (str (fs/path cache-dir v "meta.edn")) (pr-str meta))
-          (spit (str (fs/path cache-dir "current")) v)
-          (reset! state {:version v :reader reader :meta meta})))))
+    (or (:conn @state)
+        (let [failed-at (:failed-at @state)]
+          (when-not (and failed-at (< (- (System/currentTimeMillis) failed-at) retry-after-ms))
+            (try
+              (let [v (version-dir (version upstream))
+                    reader (pmtiles/open #(read-range upstream %1 %2))
+                    meta (select-keys (:header reader) [:tile-compression :tile-type])]
+                (fs/create-dirs (fs/path cache-dir v))
+                (spit (str (fs/path cache-dir v "meta.edn")) (pr-str meta))
+                (spit (str (fs/path cache-dir "current")) v)
+                (:conn (reset! state {:conn {:version v :reader reader :meta meta}})))
+              (catch Exception e
+                (log/warn e "Tile upstream unreachable")
+                (reset! state {:failed-at (System/currentTimeMillis)})
+                nil)))))))
 
 (defn- last-known
   "The version cached last, for when the upstream cannot be reached."
@@ -85,26 +121,30 @@
     (fs/write-bytes tmp bs)
     (fs/move tmp path {:replace-existing true :atomic-move true})))
 
+(defn- cached
+  "The cached tile, from the connected version or else the last one known,
+  without touching the upstream."
+  [{:keys [cache-dir state] :as source} z x y]
+  (let [{:keys [version meta]} (or (:conn @state) (last-known source))
+        path (when version (fs/path cache-dir version (str z) (str x) (str y)))]
+    (when (and path (fs/exists? path))
+      {:status :ok :bytes (fs/read-all-bytes path) :meta meta})))
+
 (defn tile
   "The tile from the cache or the upstream. :absent when the archive does not
   hold it; :unavailable when it is not cached and the upstream cannot be read."
-  [{:keys [cache-dir] :as source} z x y]
-  (let [connected (try (connect! source)
-                       (catch Exception e
-                         (log/warn e "Tile upstream unreachable")
-                         nil))
-        {:keys [version reader meta]} (or connected (last-known source))]
-    (if-not version
-      {:status :unavailable}
-      (let [path (fs/path cache-dir version (str z) (str x) (str y))]
-        (cond
-          (fs/exists? path) {:status :ok :bytes (fs/read-all-bytes path) :meta meta}
-          (nil? reader) {:status :unavailable}
-          :else (try
-                  (if-let [bs (pmtiles/tile-bytes reader z x y)]
-                    (do (write! path bs)
-                        {:status :ok :bytes bs :meta meta})
-                    {:status :absent})
-                  (catch Exception e
-                    (log/warn e "Tile upstream read failed" {:z z :x x :y y})
-                    {:status :unavailable})))))))
+  [{:keys [cache-dir state] :as source} z x y]
+  (or (cached source z x y)
+      (if-let [{:keys [version reader meta]} (connect! source)]
+        (try
+          (if-let [bs (pmtiles/tile-bytes reader z x y)]
+            (do (write! (fs/path cache-dir version (str z) (str x) (str y)) bs)
+                {:status :ok :bytes bs :meta meta})
+            {:status :absent})
+          (catch Exception e
+            (log/warn e "Tile upstream read failed" {:z z :x x :y y})
+            ;; The next request reconnects and picks up the new build.
+            (when (= :changed (:reason (ex-data e)))
+              (reset! state nil))
+            {:status :unavailable}))
+        {:status :unavailable})))

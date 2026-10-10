@@ -18,6 +18,13 @@
       (java.util.Arrays/copyOfRange ^bytes archive (int offset)
                                     (int (min (alength ^bytes archive) (+ offset length)))))))
 
+(defn- slice [offset length]
+  (java.util.Arrays/copyOfRange ^bytes archive (int offset)
+                                (int (min (alength ^bytes archive) (+ offset length)))))
+
+(defn- tile-path [cache-dir version z x y]
+  (fs/path cache-dir (tiles/version-dir version) (str z) (str x) (str y)))
+
 (deftest test-cache
   (fs/with-temp-dir [dir {}]
     (let [reads (atom 0)
@@ -27,20 +34,83 @@
           v1 (source "v1")]
       (testing "a miss reads the upstream and writes the cache"
         (is (= "zero" (String. ^bytes (:bytes (tiles/tile v1 0 0 0)))))
-        (is (fs/exists? (fs/path cache-dir "v1" "0" "0" "0"))))
+        (is (fs/exists? (tile-path cache-dir "v1" 0 0 0))))
       (testing "a hit does not touch the upstream"
         (let [before @reads]
           (is (= :ok (:status (tiles/tile v1 0 0 0))))
           (is (= before @reads))))
       (testing "a tile the archive does not hold is absent"
         (is (= :absent (:status (tiles/tile v1 1 0 0)))))
-      (testing "a new version misses"
+      (testing "a new version is picked up by a miss"
         (let [before @reads]
-          (is (= :ok (:status (tiles/tile (source "v2") 0 0 0))))
-          (is (< before @reads))))
+          (is (= :ok (:status (tiles/tile (source "v2") 1 1 0))))
+          (is (< before @reads))
+          (is (fs/exists? (tile-path cache-dir "v2" 1 1 0)))))
       (testing "with the upstream down, a fresh source serves the last version's cache"
         (reset! down true)
         (let [offline (source "v3")]
-          (is (= :ok (:status (tiles/tile offline 0 0 0))))
-          (is (= {:tile-compression 1 :tile-type 1} (:meta (tiles/tile offline 0 0 0))))
-          (is (= :unavailable (:status (tiles/tile offline 1 1 0))) "not cached under v2"))))))
+          (is (= :ok (:status (tiles/tile offline 1 1 0))))
+          (is (= {:tile-compression 1 :tile-type 1} (:meta (tiles/tile offline 1 1 0))))
+          (is (= :unavailable (:status (tiles/tile offline 0 0 0))) "not cached under v2"))))))
+
+(deftest test-cached-tile-needs-no-upstream
+  (fs/with-temp-dir [dir {}]
+    (let [cache-dir (str dir)
+          calls (atom 0)
+          down (atom false)]
+      (tiles/tile (tiles/proxy-source {:upstream (counting-upstream "v1" (atom 0) down) :cache-dir cache-dir})
+                  0 0 0)
+      (let [fresh (tiles/proxy-source {:upstream (reify tiles/Upstream
+                                                   (version [_] (swap! calls inc) (throw (java.io.IOException. "down")))
+                                                   (read-range [_ _ _] (swap! calls inc) (throw (java.io.IOException. "down"))))
+                                       :cache-dir cache-dir})]
+        (is (= :ok (:status (tiles/tile fresh 0 0 0))))
+        (is (zero? @calls))))))
+
+(deftest test-no-retry-within-backoff
+  (fs/with-temp-dir [dir {}]
+    (let [calls (atom 0)
+          source (tiles/proxy-source {:upstream (reify tiles/Upstream
+                                                  (version [_] (swap! calls inc) (throw (java.io.IOException. "down")))
+                                                  (read-range [_ _ _] (throw (java.io.IOException. "down"))))
+                                      :cache-dir (str dir)})]
+      (is (= [:unavailable :unavailable :unavailable]
+             (map #(:status (tiles/tile source 0 0 %)) [0 0 0])))
+      (is (= 1 @calls)))))
+
+(deftest test-changed-upstream-reconnects
+  (fs/with-temp-dir [dir {}]
+    (let [ver (atom "v1")
+          stale (atom false)
+          cache-dir (str dir)
+          source (tiles/proxy-source {:upstream (reify tiles/Upstream
+                                                  (version [_] @ver)
+                                                  (read-range [_ offset length]
+                                                    (when @stale
+                                                      (reset! stale false)
+                                                      (throw (ex-info "changed" {:reason :changed})))
+                                                    (slice offset length)))
+                                      :cache-dir cache-dir})]
+      (is (= :ok (:status (tiles/tile source 0 0 0))))
+      (reset! ver "v2")
+      (reset! stale true)
+      (is (= :unavailable (:status (tiles/tile source 1 1 0))))
+      (is (= :ok (:status (tiles/tile source 1 1 0))))
+      (is (fs/exists? (tile-path cache-dir "v2" 1 1 0)))
+      (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0)))))))
+
+(deftest test-range-refused
+  (fs/with-temp-dir [dir {}]
+    (let [refuse (atom false)
+          cache-dir (str dir)
+          source (tiles/proxy-source {:upstream (reify tiles/Upstream
+                                                  (version [_] "v1")
+                                                  (read-range [_ offset length]
+                                                    (when @refuse
+                                                      (throw (ex-info "no range" {:reason :no-range})))
+                                                    (slice offset length)))
+                                      :cache-dir cache-dir})]
+      (is (= :ok (:status (tiles/tile source 0 0 0))))
+      (reset! refuse true)
+      (is (= :unavailable (:status (tiles/tile source 1 1 0))))
+      (is (not (fs/exists? (tile-path cache-dir "v1" 1 1 0)))))))
