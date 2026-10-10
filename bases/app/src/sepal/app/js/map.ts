@@ -139,6 +139,8 @@ function fit(map: MapLibreMap, points: Points) {
 }
 
 export async function mount(el: HTMLElement): Promise<MapHandle> {
+    // A history restore brings back a copy of the previous map's canvas and controls.
+    el.replaceChildren()
     const basemap = JSON.parse(el.dataset.basemap ?? "{}") as Basemap
     const map = new MapLibreMap({
         container: el,
