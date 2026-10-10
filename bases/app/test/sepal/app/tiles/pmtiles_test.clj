@@ -24,12 +24,21 @@
    [2 3 0] (.getBytes "two")})
 
 (deftest test-reads-tiles
-  (doseq [opts [{} {:leaf? true} {:gzip? true} {:leaf? true :gzip? true}]]
+  (doseq [opts [{} {:leaf? true} {:gzip? true} {:leaf? true :gzip? true} {:leaf-size 1 :gzip? true}]]
     (testing (pr-str opts)
       (let [r (reader (fixture/archive tiles opts))]
         (doseq [[[z x y] bs] tiles]
           (is (= (seq bs) (seq (pmtiles/tile-bytes r z x y))) (pr-str [z x y])))
         (is (nil? (pmtiles/tile-bytes r 2 0 0)) "a tile the archive does not hold")))))
+
+(deftest test-leaf-cache-is-bounded
+  (let [tiles (into {} (for [x (range 16) y (range 16)] [[4 x y] (.getBytes (str x "/" y))]))
+        r (reader (fixture/archive tiles :leaf-size 2))
+        cap @#'pmtiles/max-leaves
+        sizes (for [[[z x y] bs] tiles]
+                (do (is (= (seq bs) (seq (pmtiles/tile-bytes r z x y))) (pr-str [z x y]))
+                    (count @(:leaves r))))]
+    (is (= cap (apply max sizes)) "128 leaves are read, and at most the cap are kept")))
 
 (deftest test-refuses-other-files
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"PMTiles"

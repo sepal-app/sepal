@@ -32,9 +32,10 @@
 
 (defn archive
   "The bytes of an archive holding `tiles`, a map of [z x y] to bytes. With
-  :leaf? the root points at one leaf directory holding every entry. With
-  :gzip? directories are gzipped, as Protomaps builds write them."
-  [tiles & {:keys [leaf? gzip?]}]
+  :leaf? the root points at one leaf directory holding every entry, and with
+  :leaf-size at leaves of that many entries each. With :gzip? directories are
+  gzipped, as Protomaps builds write them."
+  [tiles & {:keys [leaf? leaf-size gzip?]}]
   (let [sorted (sort-by key (update-keys tiles (fn [[z x y]] (pmtiles/tile-id z x y))))
         data (ByteArrayOutputStream.)
         entries (vec (for [[id ^bytes bs] sorted]
@@ -42,10 +43,19 @@
                          (.write data bs)
                          {:tile-id id :offset offset :length (alength bs) :run-length 1})))
         pack (if gzip? gzip identity)
-        leaf (when leaf? (pack (directory entries)))
-        root (pack (if leaf?
-                     (directory [{:tile-id (:tile-id (first entries)) :offset 0
-                                  :length (alength ^bytes leaf) :run-length 0}])
+        groups (when (or leaf? leaf-size) (partition-all (or leaf-size (count entries)) entries))
+        leaves (mapv #(pack (directory %)) groups)
+        leaf (when (seq leaves)
+               (let [out (ByteArrayOutputStream.)]
+                 (doseq [^bytes l leaves] (.write out l))
+                 (.toByteArray out)))
+        root (pack (if leaf
+                     (directory (map (fn [group offset ^bytes l]
+                                       {:tile-id (:tile-id (first group)) :offset offset
+                                        :length (alength l) :run-length 0})
+                                     groups
+                                     (reductions + 0 (map #(alength ^bytes %) leaves))
+                                     leaves))
                      (directory entries)))
         root-offset 127
         leaf-offset (+ root-offset (alength ^bytes root))

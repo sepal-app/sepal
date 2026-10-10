@@ -38,6 +38,16 @@
      :tile-compression (.get b 98)
      :tile-type (.get b 99)}))
 
+(def ^:private max-leaves
+  "How many leaf directories a reader keeps. A planet archive has many
+  thousands; the map only revisits the few around where it is looking."
+  64)
+
+(defn- remember-leaf
+  "`leaves` with `d` at `at`, emptied first when full."
+  [leaves at d]
+  (assoc (if (<= max-leaves (count leaves)) {} leaves) at d))
+
 (defn- decompress [^bytes bs compression]
   (case (int compression)
     1 bs
@@ -109,6 +119,6 @@
             (let [at (+ leaf-offset offset)
                   leaf (or (get @leaves at)
                            (let [d (parse-directory (decompress (read-range at length) internal-compression))]
-                             (swap! leaves assoc at d)
+                             (swap! leaves remember-leaf at d)
                              d))]
               (recur leaf (inc depth)))))))))
