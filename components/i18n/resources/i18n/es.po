@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sepal\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-10-10 11:32-0400\n"
+"PO-Revision-Date: 2026-10-10 12:10-0400\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: es\n"
@@ -221,16 +221,16 @@ msgstr "Descartar"
 msgid "Nothing was saved. Check the highlighted fields."
 msgstr "No se ha guardado nada. Revise los campos resaltados."
 
-#: bases/app/src/sepal/app/instance.clj:355
+#: bases/app/src/sepal/app/instance.clj:359
 msgid "You've been invited to Sepal"
 msgstr "Ha sido invitado a Sepal"
 
-#: bases/app/src/sepal/app/instance.clj:734
+#: bases/app/src/sepal/app/instance.clj:740
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:108
 msgid "Hello,"
 msgstr "Hola,"
 
-#: bases/app/src/sepal/app/instance.clj:735
+#: bases/app/src/sepal/app/instance.clj:741
 msgid ""
 "Your Sepal garden is ready. Sepal is a botanical collection management "
 "system."
@@ -238,13 +238,13 @@ msgstr ""
 "Su jardín en Sepal está listo. Sepal es un sistema de gestión de colecciones "
 "botánicas."
 
-#: bases/app/src/sepal/app/instance.clj:736
+#: bases/app/src/sepal/app/instance.clj:742
 msgid "To set your password and sign in, click the link below:"
 msgstr ""
 "Para establecer su contraseña e iniciar sesión, haga clic en el siguiente "
 "enlace:"
 
-#: bases/app/src/sepal/app/instance.clj:738
+#: bases/app/src/sepal/app/instance.clj:744
 msgid ""
 "This link expires in 24 hours. If it does, use \"Forgot password\" on the "
 "sign-in page to get a new one."
@@ -252,7 +252,7 @@ msgstr ""
 "Este enlace caduca en 24 horas. Si caduca, use «¿Olvidó su contraseña?» en "
 "la página de inicio de sesión para obtener uno nuevo."
 
-#: bases/app/src/sepal/app/instance.clj:739
+#: bases/app/src/sepal/app/instance.clj:745
 msgid "If you weren't expecting this, you can safely ignore this email."
 msgstr ""
 "Si no esperaba este mensaje, puede ignorar este correo electrónico con "
@@ -280,7 +280,7 @@ msgstr "Añadir etiqueta"
 #: bases/app/src/sepal/app/routes/accession/create.clj:43
 #: bases/app/src/sepal/app/routes/accession/detail.clj:15
 #: bases/app/src/sepal/app/routes/accession/detail/shared.clj:88
-#: bases/app/src/sepal/app/routes/accession/index.clj:190
+#: bases/app/src/sepal/app/routes/accession/index.clj:195
 #: bases/app/src/sepal/app/routes/material/detail/shared.clj:62
 #: bases/app/src/sepal/app/routes/material/index.clj:191
 #: bases/app/src/sepal/app/routes/settings/codes.clj:63
@@ -293,8 +293,8 @@ msgid "Accessions"
 msgstr "Accesiones"
 
 #: bases/app/src/sepal/app/routes/accession/create.clj:44
-#: bases/app/src/sepal/app/routes/accession/index.clj:32
-#: bases/app/src/sepal/app/routes/accession/index.clj:155
+#: bases/app/src/sepal/app/routes/accession/index.clj:33
+#: bases/app/src/sepal/app/routes/accession/index.clj:156
 msgid "New accession"
 msgstr "Nueva accesión"
 
@@ -508,7 +508,7 @@ msgid "Accession sections"
 msgstr "Secciones de la accesión"
 
 #: bases/app/src/sepal/app/routes/accession/detail/shared.clj:84
-#: bases/app/src/sepal/app/routes/accession/index.clj:186
+#: bases/app/src/sepal/app/routes/accession/index.clj:191
 #: bases/app/src/sepal/app/routes/material/detail/shared.clj:58
 #: bases/app/src/sepal/app/routes/material/index.clj:187
 #: bases/app/src/sepal/app/routes/tag/panel.clj:50
@@ -579,7 +579,7 @@ msgid "Code"
 msgstr "Código"
 
 #: bases/app/src/sepal/app/routes/accession/form.clj:110
-#: bases/app/src/sepal/app/routes/accession/index.clj:77
+#: bases/app/src/sepal/app/routes/accession/index.clj:78
 #: bases/app/src/sepal/app/routes/accession/panel.clj:73
 #: bases/app/src/sepal/app/routes/activity/index.clj:96
 #: bases/app/src/sepal/app/routes/material/index.clj:75
@@ -610,7 +610,8 @@ msgid "ID Qualifier Rank"
 msgstr "Rango del calificador de identificación"
 
 #: bases/app/src/sepal/app/routes/accession/form.clj:140
-#: bases/app/src/sepal/app/routes/accession/index.clj:87
+#: bases/app/src/sepal/app/routes/accession/index.clj:88
+#: bases/app/src/sepal/app/routes/accession/map.clj:94
 #: bases/app/src/sepal/app/routes/accession/panel.clj:78
 #: components/accession/src/sepal/accession/interface/search.clj:26
 msgid "Provenance"
@@ -633,7 +634,7 @@ msgid "Wild Provenance Status"
 msgstr "Estado de procedencia silvestre"
 
 #: bases/app/src/sepal/app/routes/accession/form.clj:164
-#: bases/app/src/sepal/app/routes/accession/index.clj:99
+#: bases/app/src/sepal/app/routes/accession/index.clj:100
 #: bases/app/src/sepal/app/routes/accession/panel.clj:79
 #: components/accession/src/sepal/accession/interface/search.clj:54
 #: components/accession/src/sepal/accession/interface/search.clj:59
@@ -687,18 +688,18 @@ msgid "Date Accessioned"
 msgstr "Fecha de accesión"
 
 #: bases/app/src/sepal/app/routes/accession/form.clj:218
-#: bases/app/src/sepal/app/routes/accession/index.clj:114
+#: bases/app/src/sepal/app/routes/accession/index.clj:115
 #: bases/app/src/sepal/app/routes/accession/panel.clj:90
 msgid "Received as"
 msgstr "Recibido como"
 
 #: bases/app/src/sepal/app/routes/accession/form.clj:225
-#: bases/app/src/sepal/app/routes/accession/index.clj:121
+#: bases/app/src/sepal/app/routes/accession/index.clj:122
 #: bases/app/src/sepal/app/routes/accession/panel.clj:92
 msgid "Quantity received"
 msgstr "Cantidad recibida"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:66
+#: bases/app/src/sepal/app/routes/accession/index.clj:67
 #: bases/app/src/sepal/app/routes/location/index.clj:53
 #: bases/app/src/sepal/app/routes/material/index.clj:64
 #: components/accession/src/sepal/accession/interface/search.clj:17
@@ -708,19 +709,19 @@ msgstr "Cantidad recibida"
 msgid "Code"
 msgstr "Código"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:93
+#: bases/app/src/sepal/app/routes/accession/index.clj:94
 msgid "Received"
 msgstr "Recibido"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:107
+#: bases/app/src/sepal/app/routes/accession/index.clj:108
 msgid "Accessioned"
 msgstr "Ingresado"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:151
+#: bases/app/src/sepal/app/routes/accession/index.clj:152
 msgid "No accessions yet"
 msgstr "Todavía no hay accesiones"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:152
+#: bases/app/src/sepal/app/routes/accession/index.clj:153
 msgid ""
 "An accession is a batch of plant material acquired at one time from one "
 "source."
@@ -729,15 +730,56 @@ msgstr ""
 "de una misma fuente."
 
 #. i18n: Keep "taxon:", "provenance:" and "wild" in English; they are search syntax
-#: bases/app/src/sepal/app/routes/accession/index.clj:178
+#: bases/app/src/sepal/app/routes/accession/index.clj:181
 msgid "Search... (e.g., taxon:Quercus provenance:wild)"
 msgstr "Buscar... (p. ej., taxon:Quercus provenance:wild)"
 
-#: bases/app/src/sepal/app/routes/accession/index.clj:253
+#: bases/app/src/sepal/app/routes/accession/index.clj:263
 #: bases/app/src/sepal/app/routes/material/index.clj:266
 #: bases/app/src/sepal/app/routes/taxon/index.clj:347
 msgid "Select %1"
 msgstr "Seleccionar %1"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:77
+#: components/accession/src/sepal/accession/interface/spec.clj:63
+msgid "Wild"
+msgstr "Silvestre"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:78
+#: components/accession/src/sepal/accession/interface/spec.clj:65
+#: components/accession/src/sepal/accession/interface/spec.clj:86
+msgid "Not wild"
+msgstr "No silvestre"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:79
+#: bases/app/src/sepal/app/routes/taxon/form.clj:131
+#: components/accession/src/sepal/accession/interface/spec.clj:151
+#: components/contact/src/sepal/contact/interface/spec.clj:57
+#: components/material/src/sepal/material/interface/spec.clj:40
+msgid "Unknown"
+msgstr "Desconocido"
+
+#. i18n: Accessions with collection coordinates out of all the search found, as in "312 of 1,040 results have coordinates"
+#: bases/app/src/sepal/app/routes/accession/map.clj:93
+msgid "%1 of %2 results have coordinates"
+msgstr "%1 de %2 resultados tienen coordenadas"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:103
+msgid "Satellite"
+msgstr "Satélite"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:111
+msgid "View"
+msgstr "Vista"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:119
+msgid "List"
+msgstr "Lista"
+
+#: bases/app/src/sepal/app/routes/accession/map.clj:119
+#: bases/app/src/sepal/app/routes/settings/features.clj:25
+msgid "Map"
+msgstr "Mapa"
 
 #: bases/app/src/sepal/app/routes/accession/panel.clj:69
 #: bases/app/src/sepal/app/routes/contact/panel.clj:39
@@ -2781,10 +2823,6 @@ msgstr ""
 "esté desactivada, las listas de accesiones y taxones no permiten seleccionar "
 "filas."
 
-#: bases/app/src/sepal/app/routes/settings/features.clj:25
-msgid "Map"
-msgstr "Mapa"
-
 #: bases/app/src/sepal/app/routes/settings/features.clj:26
 msgid ""
 "Hides the Map view on the accession list. Searching by country, province, "
@@ -3727,13 +3765,6 @@ msgstr "Cruzado a partir de"
 msgid "and"
 msgstr "y"
 
-#: bases/app/src/sepal/app/routes/taxon/form.clj:131
-#: components/accession/src/sepal/accession/interface/spec.clj:151
-#: components/contact/src/sepal/contact/interface/spec.clj:57
-#: components/material/src/sepal/material/interface/spec.clj:40
-msgid "Unknown"
-msgstr "Desconocido"
-
 #: bases/app/src/sepal/app/routes/taxon/form.clj:132
 msgid "Seed parent"
 msgstr "Progenitor femenino"
@@ -4478,19 +4509,10 @@ msgstr "Segundo epíteto infraespecífico"
 msgid "Cultivar"
 msgstr "Cultivar"
 
-#: components/accession/src/sepal/accession/interface/spec.clj:63
-msgid "Wild"
-msgstr "Silvestre"
-
 #: components/accession/src/sepal/accession/interface/spec.clj:64
 #: components/accession/src/sepal/accession/interface/spec.clj:85
 msgid "Cultivated"
 msgstr "Cultivado"
-
-#: components/accession/src/sepal/accession/interface/spec.clj:65
-#: components/accession/src/sepal/accession/interface/spec.clj:86
-msgid "Not wild"
-msgstr "No silvestre"
 
 #: components/accession/src/sepal/accession/interface/spec.clj:66
 #: components/accession/src/sepal/accession/interface/spec.clj:87
