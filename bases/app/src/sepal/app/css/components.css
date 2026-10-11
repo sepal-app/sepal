@@ -1800,6 +1800,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+  padding: 0 14px;
 }
 .spl-map-status { font: 400 13px/1.4 var(--font-sans); color: var(--color-text-muted); }
 .spl-map-key {
@@ -1822,12 +1823,22 @@
   border-radius: var(--radius-card);
   overflow: hidden;
 }
-.maplibregl-ctrl-group button.spl-map-satellite {
-  width: auto;
-  padding: 0 8px;
-  font: 500 12px/1 var(--font-sans);
+/* The map's control icons: Lucide's, at the weight of the app's other icons.
+ * MapLibre's own zoom icons are replaced with masks so they take the colour. */
+.spl-map-basemap svg { width: 16px; height: 16px; margin: auto; stroke-width: 1.5; }
+.spl-map .maplibregl-ctrl-group button { color: var(--color-text-soft); }
+.spl-map .maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon,
+.spl-map .maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
+  background: currentColor;
+  mask: var(--spl-map-icon) center / 16px no-repeat;
 }
-.spl-map-satellite[aria-pressed="true"] {
+.spl-map .maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon {
+  --spl-map-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");
+}
+.spl-map .maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
+  --spl-map-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+.spl-map .spl-map-basemap[aria-pressed="true"] {
   background: var(--color-brand-tint);
   color: var(--color-brand);
 }

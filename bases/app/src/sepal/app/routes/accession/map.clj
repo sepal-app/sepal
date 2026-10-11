@@ -100,6 +100,7 @@
                 :hx-preserve "true"
                 :data-src-from src-id
                 :data-basemap (json/js (basemap/client-settings basemap i18n/*locale*))
+                :data-map-label (tr "Map")
                 :data-satellite-label (tr "Satellite")}]])
 
 (defn view-toggle

@@ -1,6 +1,6 @@
 (ns sepal.app.e2e.playwright
   "Thin Clojure wrapper around Playwright Java API for browser automation"
-  (:import [com.microsoft.playwright Locator$ClickOptions Playwright BrowserType$LaunchOptions Page$WaitForSelectorOptions]
+  (:import [com.microsoft.playwright Locator$ClickOptions Playwright BrowserType$LaunchOptions Page$WaitForSelectorOptions Route$FulfillOptions]
            [com.microsoft.playwright.options WaitForSelectorState]))
 
 (defonce ^:dynamic *page* nil)
@@ -203,3 +203,15 @@
   target."
   [x y]
   (.click (.mouse *page*) (double x) (double y)))
+
+(defn route-json
+  "Answer the page's requests for `url` with `body` as JSON, so a test does
+  not depend on a third-party host."
+  [url body]
+  (.route *page* ^String url
+          (reify java.util.function.Consumer
+            (accept [_ route]
+              (.fulfill route (doto (Route$FulfillOptions.)
+                                (.setStatus 200)
+                                (.setContentType "application/json")
+                                (.setBody body)))))))

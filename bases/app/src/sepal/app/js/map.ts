@@ -10,6 +10,7 @@ import {
     type ExpressionSpecification,
     type GeoJSONSource,
     type IControl,
+    type LayerSpecification,
     type StyleSpecification,
 } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
@@ -105,30 +106,67 @@ const uncertaintyRadius: ExpressionSpecification = [
     ["/", ["*", ["get", "uncertainty"], 2 ** 24], metresPerPixel],
 ]
 
-class SatelliteControl implements IControl {
+// Lucide's map and globe icons.
+const icons = {
+    map: [
+        '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/>',
+        '<path d="M15 5.764v15"/>',
+        '<path d="M9 3.236v15"/>',
+    ],
+    satellite: [
+        '<circle cx="12" cy="12" r="10"/>',
+        '<path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>',
+        '<path d="M2 12h20"/>',
+    ],
+}
+
+function icon(shapes: string[]): string {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes.join("")}</svg>`
+}
+
+// Map and Satellite, one pressed at a time.
+class BasemapControl implements IControl {
     private container = document.createElement("div")
+    satellite = false
 
-    constructor(private label: string) {}
+    constructor(
+        private labels: { map: string; satellite: string },
+        private onChange: (satellite: boolean) => void,
+    ) {}
 
-    onAdd(map: MapLibreMap) {
-        const button = document.createElement("button")
-        button.type = "button"
-        button.className = "spl-map-satellite"
-        button.textContent = this.label
-        button.setAttribute("aria-pressed", "false")
-        button.addEventListener("click", () => {
-            const on = button.getAttribute("aria-pressed") !== "true"
-            button.setAttribute("aria-pressed", String(on))
-            map.setLayoutProperty("satellite", "visibility", on ? "visible" : "none")
+    onAdd() {
+        const buttons = (["map", "satellite"] as const).map((kind) => {
+            const button = document.createElement("button")
+            button.type = "button"
+            button.className = "spl-map-basemap"
+            button.title = this.labels[kind]
+            button.setAttribute("aria-label", this.labels[kind])
+            button.setAttribute("aria-pressed", String(kind === "map"))
+            button.innerHTML = icon(icons[kind])
+            button.addEventListener("click", () => {
+                this.satellite = kind === "satellite"
+                buttons.forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === this.satellite)))
+                this.onChange(this.satellite)
+            })
+            return button
         })
         this.container.className = "maplibregl-ctrl maplibregl-ctrl-group"
-        this.container.append(button)
+        this.container.append(...buttons)
         return this.container
     }
 
     onRemove() {
         this.container.remove()
     }
+}
+
+// A font the basemap's glyph server has: the first one its own labels name.
+function labelFont(layers: LayerSpecification[]): string[] {
+    for (const layer of layers) {
+        const font = layer.type === "symbol" ? layer.layout?.["text-font"] : undefined
+        if (Array.isArray(font) && font.every((f) => typeof f === "string")) return [font[0] as string]
+    }
+    return ["Noto Sans Regular"]
 }
 
 function fit(map: MapLibreMap, points: Points) {
@@ -150,7 +188,20 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
         attributionControl: { compact: true },
     })
     map.addControl(new NavigationControl({ showCompass: false }))
-    map.addControl(new SatelliteControl(el.dataset.satelliteLabel ?? "Satellite"))
+
+    // In the hybrid view the imagery replaces the basemap's areas, and its
+    // lines and labels stay on top. `covered` holds those areas' own visibility.
+    let covered: { id: string; visibility: "visible" | "none" }[] = []
+    const showSatellite = (on: boolean) => {
+        if (!map.getLayer("satellite")) return
+        map.setLayoutProperty("satellite", "visibility", on ? "visible" : "none")
+        for (const { id, visibility } of covered) map.setLayoutProperty(id, "visibility", on ? "none" : visibility)
+    }
+    const basemapControl = new BasemapControl(
+        { map: el.dataset.mapLabel ?? "Map", satellite: el.dataset.satelliteLabel ?? "Satellite" },
+        showSatellite,
+    )
+    map.addControl(basemapControl)
 
     const show = (points: Points) => {
         ;(map.getSource("records") as GeoJSONSource).setData(points)
@@ -188,6 +239,10 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
 
     // style.load, not load: load waits for the basemap's tiles, which may never come.
     map.once("style.load", () => {
+        const basemapLayers = map.getStyle().layers
+        covered = basemapLayers
+            .filter((layer) => layer.type !== "line" && layer.type !== "symbol")
+            .map((layer) => ({ id: layer.id, visibility: layer.layout?.visibility === "none" ? "none" : "visible" }))
         map.addSource("satellite", {
             type: "raster",
             tiles: satellite.tiles,
@@ -195,7 +250,10 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
             maxzoom: 19,
             attribution: satellite.attribution,
         })
-        map.addLayer({ id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } })
+        map.addLayer(
+            { id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
+            basemapLayers[0]?.id,
+        )
         map.addSource("records", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
         const colour = categoryColour()
         map.addLayer({
@@ -223,6 +281,27 @@ export async function mount(el: HTMLElement): Promise<MapHandle> {
                 "circle-stroke-color": token("--color-surface"),
             },
         })
+        // Labels need the basemap's glyphs, so a blank fallback style has none.
+        if (map.getStyle().glyphs) {
+            map.addLayer({
+                id: "labels",
+                type: "symbol",
+                source: "records",
+                layout: {
+                    "text-field": ["get", "code"],
+                    "text-font": labelFont(basemapLayers),
+                    "text-size": 12,
+                    "text-variable-anchor": ["left", "right", "top", "bottom"],
+                    "text-radial-offset": 0.8,
+                },
+                paint: {
+                    "text-color": token("--color-text"),
+                    "text-halo-color": token("--color-surface"),
+                    "text-halo-width": 1.5,
+                },
+            })
+        }
+        showSatellite(basemapControl.satellite)
         refresh()
     })
 
