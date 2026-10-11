@@ -1,7 +1,8 @@
 (ns sepal.app.routes.accession.panel
   "Resource panel content for accessions.
    Displays accession summary, statistics, linked resources, and activity."
-  (:require [sepal.accession.interface :as accession.i]
+  (:require [clojure.string :as str]
+            [sepal.accession.interface :as accession.i]
             [sepal.accession.interface.permission :as accession.perm]
             [sepal.accession.interface.spec :as accession.spec]
             [sepal.activity.interface :as activity.i]
@@ -22,13 +23,50 @@
             [sepal.app.ui.resource-panel :as panel]
             [sepal.app.ui.resource-panel.external-links :as external-links]
             [sepal.app.ui.taxon-name :as taxon-name]
+            [sepal.collection.interface :as coll.i]
+            [sepal.collection.interface.datum :as datum]
             [sepal.contact.interface :as contact.i]
-            [sepal.i18n.interface :refer [tr trc]]
+            [sepal.i18n.interface :refer [format-number tr trc]]
             [sepal.material.interface :as mat.i]
             [sepal.note.interface :as note.i]
             [sepal.propagation.interface :as propagation.i]
             [sepal.taxon.interface :as taxon.i]
             [zodiac.core :as z]))
+
+(defn- datum-name
+  "The short name of an SRID's datum, such as \"NAD 83\"."
+  [srid]
+  (some (fn [[id label]] (when (= id srid) (first (str/split label #" - "))))
+        datum/datum-options))
+
+(defn- metres
+  "`value` metres, with `accuracy` as ± when there is one."
+  [value accuracy]
+  (str (tr "%1 m" (format-number value))
+       (when accuracy (str " " (tr "± %1 m" (format-number accuracy))))))
+
+(defn- coordinates
+  "Latitude and longitude as recorded, naming the datum when it is not WGS 84."
+  [{:keys [lat lng srid]} uncertainty]
+  (str lat ", " lng
+       (when (and srid (not= srid datum/default-srid))
+         (str " (" (or (datum-name srid) (str "EPSG:" srid)) ")"))
+       (when uncertainty (str " " (tr "± %1 m" (format-number uncertainty))))))
+
+(defn- collection-fields [collection]
+  (let [{:collection/keys [collector collectors-code collected-date country province
+                           locality habitat geo-coordinates geo-uncertainty
+                           elevation elevation-accuracy]} collection]
+    [{:label (tr "Collector") :value collector}
+     {:label (tr "Collector's Number") :value collectors-code}
+     {:label (tr "Collection Date") :value (datetime/format-date collected-date)}
+     {:label (tr "Country") :value country}
+     {:label (tr "Province/State") :value province}
+     {:label (tr "Locality") :value locality}
+     {:label (tr "Habitat") :value habitat}
+     {:label (tr "Coordinates")
+      :value (when geo-coordinates (coordinates geo-coordinates geo-uncertainty))}
+     {:label (tr "Elevation") :value (when elevation (metres elevation elevation-accuracy))}]))
 
 (defn panel-content
   "Render the accession panel content.
@@ -38,6 +76,7 @@
    - :taxon          - The associated taxon map
    - :supplier       - Optional supplier contact map
    - :intended-location - Optional location its material is meant for
+   - :collection     - Optional collection record
    - :stats          - Map with :material-count
    - :notes          - Recent notes for this accession
    - :note-count     - Total note count
@@ -46,14 +85,16 @@
    - :timezone       - Timezone string for formatting timestamps
    - :on-close       - Optional close handler (for list page)"
   [& {:as opts}]
-  (let [{:keys [accession taxon supplier intended-location stats notes note-count
+  (let [{:keys [accession taxon supplier intended-location collection stats notes note-count
                 activities activity-count timezone on-close actions
                 propagations origin origin-parent type-labels status-labels]}
         (merge (:panel-data opts) opts)
         {:accession/keys [id code provenance-type received-type quantity-received
                           date-received date-accessioned]} accession
         {:keys [material-count]} stats
-        sci-name (:taxon/name taxon)]
+        sci-name (:taxon/name taxon)
+        ;; A collection record can exist with every field empty.
+        collected (filter :value (when collection (collection-fields collection)))]
     (panel/panel-container
       :children
       (list
@@ -92,6 +133,14 @@
                      {:label (tr "Quantity received") :value quantity-received}
                      {:label (tr "Date received") :value (datetime/format-date date-received)}
                      {:label (tr "Date accessioned") :value (datetime/format-date date-accessioned)}]))
+
+        ;; Where and how it was collected
+        (panel/collapsible-section
+          :title (tr "Collection")
+          :disabled? (empty? collected)
+          :empty-label (trc "empty section" "none")
+          :children
+          (panel/summary-section :fields collected))
 
         ;; Statistics section
         (panel/collapsible-section
@@ -153,7 +202,7 @@
 (defn fetch-panel-data
   "Fetch all data needed for the accession panel.
    Returns a map with :accession, :taxon, :supplier, :intended-location,
-   :stats, :notes,
+   :collection, :stats, :notes,
    :note-count, :activities, :activity-count."
   [db accession]
   (let [accession-id (:accession/id accession)
@@ -162,6 +211,7 @@
         supplier (when-let [supplier-id (:accession/supplier-contact-id accession)]
                    (contact.i/get-by-id db supplier-id))
         intended-location (location-path/location db (:accession/intended-location-id accession))
+        collection (coll.i/get-by-accession-id db accession-id)
         material-count (mat.i/count-by-accession-id db accession-id)
         notes (take 3 (note.i/get-for-resource db :accession accession-id))
         note-count (note.i/count-for-resource db :accession accession-id)
@@ -186,6 +236,7 @@
      :taxon taxon
      :supplier supplier
      :intended-location intended-location
+     :collection collection
      :stats {:material-count material-count}
      :notes notes
      :note-count note-count
