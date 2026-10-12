@@ -373,25 +373,6 @@
           (clear-activity! user))))))
 
 ;;; ---------------------------------------------------------------------------
-;;; collection
-
-(deftest test-a-collection-deletes-on-its-own
-  (tf/testing "delete! :collection"
-    (accession-fixtures)
-    (fn [{:keys [user accession]}]
-      (let [collection (coll.i/create! *db* {:accession-id (:accession/id accession)
-                                             :collector "A. Collector"})]
-        (try
-          (is (empty? (app.delete/blockers :collection *db* collection)))
-          (is (nil? (app.delete/delete! :collection *db* collection (:user/id user))))
-          (is (nil? (coll.i/get-by-id *db* (:collection/id collection)))
-              "\"this accession is not wild-collected after all\" has an answer")
-          (is (some? (accession.i/get-by-id *db* (:accession/id accession)))
-              "and the accession it belonged to is untouched")
-          (finally
-            (clear-activity! user)))))))
-
-;;; ---------------------------------------------------------------------------
 ;;; labels
 
 (deftest test-every-polymorphic-resource-cascades-its-links

@@ -14,7 +14,6 @@
   be the first cross-component dependency in the codebase."
   (:require [sepal.accession.interface :as accession.i]
             [sepal.accession.interface.activity :as accession.activity]
-            [sepal.collection.interface :as coll.i]
             [sepal.contact.interface :as contact.i]
             [sepal.contact.interface.activity :as contact.activity]
             [sepal.database.interface :as db.i]
@@ -172,17 +171,6 @@
 (defmethod delete!* :contact [_ tx contact deleted-by]
   (contact.activity/create! tx contact.activity/deleted deleted-by contact)
   (contact.i/delete! tx (:contact/id contact)))
-
-;;; ---------------------------------------------------------------------------
-;;; collection
-
-(defmethod blockers :collection [_ _db _collection]
-  [])
-
-(defmethod delete!* :collection [_ tx collection _deleted-by]
-  ;; A collection has no activity type of its own; it is part of its accession,
-  ;; and the accession's own updated event is what the changelog shows.
-  (coll.i/delete! tx (:collection/id collection)))
 
 ;;; ---------------------------------------------------------------------------
 ;;; tag

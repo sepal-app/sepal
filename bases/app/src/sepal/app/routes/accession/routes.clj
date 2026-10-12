@@ -17,7 +17,6 @@
 (def bulk-tags ::bulk-tags)
 (def bulk-tags-remove ::bulk-tags-remove)
 (def delete ::delete)
-(def detail-collection-delete ::detail-collection-delete)
 
 (def panel ::panel)
 

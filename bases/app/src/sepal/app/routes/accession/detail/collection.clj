@@ -5,7 +5,6 @@
             [sepal.app.routes.accession.detail.shared :as accession.shared]
             [sepal.app.routes.accession.panel :as accession.panel]
             [sepal.app.routes.accession.routes :as accession.routes]
-            [sepal.app.ui.delete :as ui.delete]
             [sepal.app.ui.form :as ui.form]
             [sepal.app.ui.page :as page]
             [sepal.app.ui.pages.detail :as pages.detail]
@@ -147,24 +146,13 @@
                 :today today
                 :values values)))
 
-(defn footer-buttons
-  "Clear sits in the footer beside Save, not in the topbar: it acts on this
-  tab's field group, not on the accession. It appears only when there is
-  collection data to clear."
-  [& {:keys [accession collection?]}]
-  (cond->> (ui.form/footer-buttons :form-event "collection-form" :on-cancel :reload)
-    collection?
-    (into [(ui.delete/button
-             :delete-url (z/url-for accession.routes/detail-collection-delete
-                                    {:id (:accession/id accession)}))])))
-
-(defn render [& {:keys [errors accession taxon values collection? panel-data timezone]}]
+(defn render [& {:keys [errors accession taxon values panel-data timezone]}]
   (page/page :page-title-buttons (accession.shared/actions :accession accession)
              :content (pages.detail/page-content-with-panel
                         :content (page-content :footer (ui.form/footer
-                                                         :buttons (footer-buttons
-                                                                    :accession accession
-                                                                    :collection? collection?))
+                                                         :buttons (ui.form/footer-buttons
+                                                                    :form-event "collection-form"
+                                                                    :on-cancel :reload))
                                                :errors errors
                                                :accession accession
                                                :today (str (datetime/today timezone))
@@ -252,7 +240,6 @@
     (render :accession accession
             :taxon (taxon.i/get-by-id db (:accession/taxon-id accession))
             :values (collection->values collection)
-            :collection? (some? collection)
             :panel-data (accession.panel/fetch-panel-data db accession)
             :timezone timezone)))
 

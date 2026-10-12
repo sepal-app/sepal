@@ -7,7 +7,6 @@
             [sepal.app.routes.accession.delete :as delete]
             [sepal.app.routes.accession.detail :as detail]
             [sepal.app.routes.accession.detail.collection :as detail-collection]
-            [sepal.app.routes.accession.detail.collection-delete :as detail-collection-delete]
             [sepal.app.routes.accession.detail.general :as detail-general]
             [sepal.app.routes.accession.detail.media :as detail-media]
             [sepal.app.routes.accession.detail.notes :as detail-notes]
@@ -87,11 +86,6 @@
                      :permission-redirect routes/detail
                      :get #'detail-collection/get-handler
                      :post #'detail-collection/post-handler}]
-    ["/collection/delete/" {:name routes/detail-collection-delete
-                            :permission accession.perm/edit
-                            :permission-redirect routes/detail
-                            :get #'detail-collection-delete/handler
-                            :post #'detail-collection-delete/handler}]
     ["/media/" {:name routes/detail-media
                 :feature :media
                 :permission accession.perm/edit
