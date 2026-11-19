@@ -35,7 +35,8 @@
                         "components/test/test"
                         "components/token/test"
                         "components/user/test"
-                        "components/validation/test"]
+                        "components/validation/test"
+                        "development/demo/test"]
            ;; Exclude e2e test namespaces (prevents loading Playwright classes)
            :ns-patterns ["^(?!.*\\.e2e\\.).*-test$"]
            :kaocha.filter/skip-meta [:e2e]}
