@@ -41,6 +41,42 @@ stay put while the rest of the history moved, so
 
 `test-fixture/` is a small dataset the tests build from.
 
+## The garden
+
+`data/` is Arroyo Verde Botanic Garden, an invented garden in Belize with a
+strong orchid collection. Its people, suppliers and records are fictional; its
+taxa are real names from the WFO Plant List, referenced by `wfo` id. It holds
+about a hundred accessions from 2009 onward, their plants and moves through the
+nursery, the old lath house and the Orchid House, observations from staff and a
+volunteer, and the activity history those people left.
+
+Forty accessions come from four collecting trips, which give the map its
+points:
+
+| Trip | Region | Collector's numbers |
+|---|---|---|
+| March 2019 | Toledo, Belize | ALP 212–241 |
+| November 2021 | Alta Verapaz, Guatemala | TR 1046–1081 |
+| June 2023 | Atlántida, Honduras | EC 88–109 |
+| April 2025 | Mountain Pine Ridge, Cayo, Belize | ALP 489–512 |
+
+The history ends on the anchor day in `dataset.edn`. A few observations fall
+due in the fortnight before it, so a fresh build has a short overdue list.
+
+The users sign in with `example.org` addresses. Their passwords are in
+`data/import/user.json`; the demo itself only ever uses `demo@sepal.app`.
+
+To change the garden, edit the files under `data/import/`, then rebuild:
+
+```
+rm -rf development/demo/out
+clojure -M:dev:demo build --out development/demo/out
+```
+
+Keep every date in a field `demo.dates/date-fields` lists, and never start free
+text with a date: the build would not shift it, and
+`demo.dates-test/test-every-date-in-the-dataset-is-shifted` fails on it.
+
 ## Output
 
 `development/demo/out/` is ignored by git. The build writes `sepal.db` there,

@@ -1,0 +1,23 @@
+[
+  {"id": "sy1",
+   "refs": {"taxon_id": {"wfo": "wfo-0000283538-2025-06"}, "created_by": {"user_email": "ana.pop@example.org"}},
+   "data": {"synonym_name": "Encyclia cochleata", "source": "local"}},
+  {"id": "sy2",
+   "refs": {"taxon_id": {"wfo": "wfo-0000283538-2025-06"}, "created_by": {"user_email": "ana.pop@example.org"}},
+   "data": {"synonym_name": "Epidendrum cochleatum", "source": "local"}},
+  {"id": "sy3",
+   "refs": {"taxon_id": {"wfo": "wfo-0000248338-2025-06"}, "created_by": {"user_email": "tomas.requena@example.org"}},
+   "data": {"synonym_name": "Schomburgkia tibicinis", "source": "local"}},
+  {"id": "sy4",
+   "refs": {"taxon_id": {"wfo": "wfo-0000231318-2025-06"}, "created_by": {"user_email": "tomas.requena@example.org"}},
+   "data": {"synonym_name": "Lycaste skinneri", "source": "local"}},
+  {"id": "sy5",
+   "refs": {"taxon_id": {"wfo": "wfo-0000296533-2025-06"}, "created_by": {"user_email": "elroy.castillo@example.org"}},
+   "data": {"synonym_name": "Brassavola digbyana", "source": "local"}},
+  {"id": "sy6",
+   "refs": {"taxon_id": {"wfo": "wfo-0000431334-2025-06"}, "created_by": {"user_email": "tomas.requena@example.org"}},
+   "data": {"synonym_name": "Cattleya skinneri", "source": "local"}},
+  {"id": "sy7",
+   "refs": {"taxon_id": {"wfo": "wfo-0000327428-2025-06"}, "created_by": {"user_email": "elroy.castillo@example.org"}},
+   "data": {"synonym_name": "Cohniella ascendens", "source": "local"}}
+]
