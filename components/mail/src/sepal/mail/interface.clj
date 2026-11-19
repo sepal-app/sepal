@@ -6,6 +6,12 @@
 (defmethod ig/init-key ::client [_ opts]
   (core/->SmtpClient (core/create-session opts)))
 
+(defn discarding-client
+  "A client that sends nothing. `send-message` logs the recipient and subject
+   under `label`, never the body, and returns {:status :discarded}."
+  [label]
+  (core/->DiscardingClient label))
+
 (defn send-message
   "Send an email message. Message is a map with keys:
    :from         - sender email address

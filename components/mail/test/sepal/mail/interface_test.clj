@@ -3,7 +3,8 @@
             [integrant.core :as ig]
             [sepal.mail.core :as core]
             [sepal.mail.interface :as mail.i]
-            [sepal.mail.interface.protocols :as mail.p]))
+            [sepal.mail.interface.protocols :as mail.p]
+            [taoensso.telemere :as tel]))
 
 (deftest test-create-session
   (testing "creates session with starttls"
@@ -60,3 +61,16 @@
     ;; the caller: send-message returns {:status :sent} either way.
     (is (true? (.getDebug (core/create-session {:host "h" :debug true}))))
     (is (true? (.getDebug (core/create-session {:host "h" :debug "true"}))))))
+
+(deftest test-discarding-client
+  (let [client (mail.i/discarding-client "demo")
+        message {:from "a@example.org" :to "b@example.org" :subject "s" :body "secret-link"}]
+    (is (satisfies? mail.p/MailClient client))
+    (is (= {:status :discarded} (mail.i/send-message client message)))
+
+    (testing "it logs who and what, never the body"
+      (let [signal (tel/with-signal (mail.i/send-message client message))]
+        (is (= :info (:level signal)))
+        (is (= "Discarded outbound mail" (:msg_ signal)))
+        (is (= {:label "demo" :to "b@example.org" :subject "s"} (:data signal)))
+        (is (not (re-find #"secret-link" (pr-str signal))))))))

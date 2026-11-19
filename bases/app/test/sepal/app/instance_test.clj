@@ -80,6 +80,11 @@
   (testing "a complete opts map validates"
     (is (nil? (#'instance/validate! instance/InstanceOpts valid-instance-opts "instance opts"))))
 
+  (testing "the discard-mail? option is accepted"
+    (is (nil? (#'instance/validate! instance/InstanceOpts
+                                    (assoc valid-instance-opts :discard-mail? true)
+                                    "instance opts"))))
+
   (testing "an unknown key is rejected rather than ignored"
     (let [thrown (try
                    (#'instance/validate! instance/InstanceOpts
@@ -236,6 +241,32 @@
         (instance/stop! a)
         (instance/stop-process! process)
         (fs/delete-tree dir)))))
+
+(deftest test-discard-mail-sends-nothing
+  (with-two-gardens
+    (fn [process _a _b]
+      (let [dir (fs/create-temp-dir {:prefix "sepal-discard"})
+            db-path (str (fs/path dir "sepal.db"))
+            _ (instance/provision! {:db-path db-path})
+            discarding (instance/start! process {:slug "demo"
+                                                 :db-path db-path
+                                                 :app-domain "demo.localhost"
+                                                 :media-key-prefix "demo/"
+                                                 :media-cache-dir (str (fs/path dir "cache"))
+                                                 :backup-dir (str (fs/path dir "backups"))
+                                                 :discard-mail? true})]
+        (try
+          (is (map? (instance/invite-owner! discarding {:email "owner@example.com"})))
+          (is (empty? @(:sent (:mail process))))
+          (finally
+            (instance/stop! discarding)
+            (fs/delete-tree dir)))))))
+
+(deftest test-mail-is-sent-without-discard-mail
+  (with-two-gardens
+    (fn [process a _b]
+      (instance/invite-owner! a {:email "owner@example.com"})
+      (is (= 1 (count @(:sent (:mail process))))))))
 
 (deftest test-two-instances-in-one-jvm
   (with-two-gardens

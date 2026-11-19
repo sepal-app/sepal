@@ -127,6 +127,9 @@
    [:invitation-email-from {:optional true} [:string {:min 1}]]
    [:invitation-email-subject {:optional true} [:string {:min 1}]]
    [:backup-email-from {:optional true} [:string {:min 1}]]
+   ;; This instance drops its outbound mail instead of sending it. Each message
+   ;; is logged with its recipient and subject, never its body.
+   [:discard-mail? {:optional true} :boolean]
    ;; The parent domain the login route sets the remembered-gardens cookie on —
    ;; sepal.app for a managed garden, so the marketing site can read it. Unset,
    ;; no cookie is written, which is what a self-hosted install wants: its
@@ -384,6 +387,15 @@
   [backup-store backup-dir]
   (or backup-store (backup.local/->LocalBackupStore backup-dir)))
 
+(defn- instance-mail
+  "The mail client this instance uses: one that drops everything when
+  :discard-mail? is set, else the process's own. Stateless when discarding, so
+  building it again yields an equivalent client."
+  [process {:keys [slug discard-mail?]}]
+  (if discard-mail?
+    (mail.i/discarding-client slug)
+    (:mail process)))
+
 (defn- instance-config
   [process {:keys [slug db-path schema-version app-domain app-base-url media-key-prefix media-cache-dir media-cache-size-mb backup-dir backup-store
                    start-server? jetty-host jetty-port
@@ -461,7 +473,7 @@
                         ;; One basemap per process: the operator's choice, not a garden's.
                         :basemap (:basemap process)
                         :tile-source (:tile-source process)
-                        :mail (:mail process)
+                        :mail (instance-mail process opts)
                         ;; So a settings screen can reschedule the job it
                         ;; configures when it saves a change, rather than
                         ;; leaving the running job on its old cadence until
@@ -488,7 +500,7 @@
      :sepal.app.backup/job
      {:scheduler (ig/ref :sepal.scheduler.interface/scheduler)
       :zodiac (ig/ref :sepal.app.server/zodiac)
-      :mail (:mail process)
+      :mail (instance-mail process opts)
       :backup-email-from (or backup-email-from default-backup-email-from)
       :app-base-url (base-url opts)
       :backup-dir backup-dir
@@ -666,6 +678,7 @@
              :db-path db-path
              :claim claim
              :process process
+             :mail (instance-mail process opts)
              :system system
              ;; Kept because zodiac closes its :request-context over middleware
              ;; rather than putting it in the system map, so app-domain and the
@@ -785,7 +798,7 @@
   which they read, so the host passes what it knows; English without one."
   [instance {:keys [email language]}]
   (let [db (instance-db instance)
-        mail (get-in instance [:process :mail])
+        mail (:mail instance)
         token-service (get-in instance [:system :sepal.token.interface/service])
         {:keys [invitation-email-from invitation-email-subject]} (:opts instance)]
     ;; Checked before the user is created, not after: an owner row with no

@@ -1,5 +1,6 @@
 (ns sepal.mail.core
-  (:require [sepal.mail.interface.protocols :as mail.p])
+  (:require [sepal.mail.interface.protocols :as mail.p]
+            [taoensso.telemere :as tel])
   (:import [jakarta.mail Authenticator Message$RecipientType PasswordAuthentication Session Transport]
            [jakarta.mail.internet InternetAddress MimeMessage]
            [java.util Properties]))
@@ -60,3 +61,12 @@
     (let [mime-message (create-mime-message session message)]
       (Transport/send mime-message)
       {:status :sent})))
+
+(deftype DiscardingClient [label]
+  mail.p/MailClient
+
+  (send-message [_ {:keys [to subject]}]
+    ;; Never the body: it carries reset and invitation links.
+    (tel/log! {:level :info :data {:label label :to to :subject subject}}
+              "Discarded outbound mail")
+    {:status :discarded}))
