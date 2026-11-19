@@ -35,6 +35,20 @@ for the build command only.
 8. Removes the import's own activity entry, marks setup complete, and compacts
    the file.
 
+## Freezing
+
+```
+clojure -M:dev:demo freeze --out development/demo/out [--data-dir DIR]
+```
+
+Writes `out/demo-snapshot.zip` from the built `sepal.db`, leaving the database
+untouched. The zip holds `sepal.db` and `manifest.edn`, and no photos. The
+manifest names the slug, media bucket and key prefix, the database's schema
+version, the UTC day of the freeze, and the `photos.edn` entries (`:file`,
+`:source`, `:sha256`) that a media row uses, so whoever restores the snapshot
+knows which objects to copy from `_demo-media/` to `demo/`. Freezing fails on a
+media row whose key is not under `demo/` or whose file `photos.edn` lacks.
+
 ## The dataset
 
 `--data-dir` defaults to `development/demo/data`. A dataset directory holds:

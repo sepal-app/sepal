@@ -2,6 +2,7 @@
   "Build the fictional garden behind the public demo into a new database.
 
       clojure -M:dev:demo build --out development/demo/out [--today YYYY-MM-DD]
+      clojure -M:dev:demo freeze --out development/demo/out
 
   The dataset is a directory in the import format `doc/import-format.md`
   describes, plus a `dataset.edn` naming the day its history is written to end
@@ -15,6 +16,7 @@
             [clojure.tools.cli :as cli]
             [demo.dates :as dates]
             [demo.enrich :as enrich]
+            [demo.freeze :as freeze]
             [demo.photos :as photos]
             [next.jdbc :as jdbc]
             [sepal.app.cli.load-import :as load-import]
@@ -144,7 +146,9 @@
    ["-h" "--help"]])
 
 (defn- usage [summary]
-  (str/join \newline ["Usage: clojure -M:dev:demo build --out DIR [options]"
+  (str/join \newline ["Usage: clojure -M:dev:demo build|freeze --out DIR [options]"
+                      ""
+                      "build makes DIR/sepal.db; freeze packs it into DIR/demo-snapshot.zip."
                       ""
                       summary]))
 
@@ -152,7 +156,7 @@
   (let [[command & args] args
         {:keys [options errors summary]} (cli/parse-opts args cli-options)]
     (cond
-      (or (not= "build" command) (:help options))
+      (or (not (#{"build" "freeze"} command)) (:help options))
       (do (println (usage summary))
           (System/exit (if (:help options) 0 1)))
 
@@ -160,6 +164,10 @@
       (do (println (str/join \newline (or errors ["--out is required"])))
           (println (usage summary))
           (System/exit 1))
+
+      (= "freeze" command)
+      (do (println (format "Wrote %s" (freeze/freeze! options)))
+          (shutdown-agents))
 
       :else
       (let [{:keys [db-path shift-days]} (build! options)]
