@@ -12,10 +12,11 @@ downloads the WFO Plant List, about 35 MB, so it needs the network.
 
 ## What it does
 
-1. Refuses an `--out` that already holds `sepal.db`.
+1. Refuses an `--out` that already holds `sepal.db`, or whose `import/` is the
+   dataset's own.
 2. Creates `sepal.db` with the current schema and imports the plant list.
 3. Copies the dataset's `import/` to `out/import/`, moving every date by the
-   days between the dataset's anchor day and the build day.
+   days from the dataset's anchor day to the day before the build.
 4. Creates the account visitors sign in with, `demo@sepal.app`, password
    `sepaldemo`.
 5. Loads `out/import/` as that account. Any failed record stops the build.
@@ -32,6 +33,8 @@ downloads the WFO Plant List, about 35 MB, so it needs the network.
   describes.
 
 The build shifts its dates by whole days, so times of day are kept as written.
+The history ends the day before the build, so an event late on the anchor day
+is never later than the build itself.
 `demo.dates/date-fields` lists every field it moves. A date anywhere else would
 stay put while the rest of the history moved, so
 `demo.dates-test/test-every-date-in-the-dataset-is-shifted` fails on one.

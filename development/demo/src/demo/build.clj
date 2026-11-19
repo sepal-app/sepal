@@ -6,7 +6,8 @@
   The dataset is a directory in the import format `doc/import-format.md`
   describes, plus a `dataset.edn` naming the day its history is written to end
   on. The build loads it the way any import is loaded, with its dates shifted so
-  that history ends on the build day instead."
+  that history ends on the day before the build. Times of day are kept, so an
+  event late on the anchor day still cannot be later than the build itself."
   (:require [babashka.fs :as fs]
             [clojure.data.json :as json]
             [clojure.edn :as edn]
@@ -43,9 +44,11 @@
     (println message)
     taxa-count))
 
-(defn- shift-days [data-dir ^LocalDate today]
+(defn- shift-days
+  "Days from the dataset's anchor to the day before `today`."
+  [data-dir ^LocalDate today]
   (let [{:keys [anchor-date]} (edn/read-string (slurp (fs/file data-dir "dataset.edn")))]
-    (.between ChronoUnit/DAYS (LocalDate/parse anchor-date) today)))
+    (.between ChronoUnit/DAYS (LocalDate/parse anchor-date) (.minusDays today 1))))
 
 (defn- write-shifted-import!
   "Copy `data-dir/import` to `to` with every date moved by `days`.
@@ -95,6 +98,11 @@
     (when (fs/exists? db-path)
       (throw (ex-info (format "A database already exists at %s" db-path)
                       {:db-path db-path})))
+    ;; The shifted copy replaces out/import, so that must not be the dataset.
+    (when (= (fs/canonicalize import-dir)
+             (fs/canonicalize (fs/path data-dir "import")))
+      (throw (ex-info (format "--out %s would overwrite the dataset it reads" out)
+                      {:out out :data-dir data-dir})))
     ;; Read before the plant list downloads, so a bad dataset fails at once.
     (let [days (shift-days data-dir today)]
       (instance/provision! {:db-path db-path})
@@ -119,7 +127,7 @@
 (def ^:private cli-options
   [[nil "--out DIR" "Directory to build into (required)"]
    [nil "--data-dir DIR" "The dataset to load" :default default-data-dir]
-   [nil "--today YYYY-MM-DD" "The day the history ends on (default: today, UTC)"
+   [nil "--today YYYY-MM-DD" "The build day; the history ends the day before (default: today, UTC)"
     :parse-fn #(LocalDate/parse %)]
    ["-h" "--help"]])
 

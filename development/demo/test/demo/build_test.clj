@@ -59,8 +59,17 @@
       (is (= fixture-accession-count (count-rows db-path "accession")))
       (is (contains? loaded ["accession" "a1"]))
       (is (zero? (count-rows db-path "activity" "type = 'import/completed'")))
-      ;; The fixture's anchor is 2026-11-01 and its newest event is on it.
-      (is (= "2026-11-22" (latest-activity-date db-path)))
+      ;; The fixture's anchor is 2026-11-01 and its newest event is on it. The
+      ;; history ends the day before the build, 20 days on.
+      (is (= "2026-11-21" (latest-activity-date db-path)))
+      (is (= {:accession/date_received "2019-03-21"
+              :accession/created_at "2019-03-25 09:00:00"}
+             (first (query db-path "select date_received, created_at
+                                    from accession where code = '2019.0001'"))))
+      (is (= {:observation/observed_on "2026-11-09"
+              :observation/next_check_on "2027-02-09"}
+             (first (query db-path "select observed_on, next_check_on
+                                    from observation"))))
       (is (some? (user-by-email db-path "demo@sepal.app"))))))
 
 (deftest test-build-leaves-the-input-directory-clean
@@ -72,6 +81,19 @@
   (fs/with-temp-dir [tmp {:prefix "demo-build"}]
     (build-fixture! tmp)
     (is (thrown? clojure.lang.ExceptionInfo (build-fixture! tmp)))))
+
+(deftest test-build-refuses-to-overwrite-its-dataset
+  ;; The shifted copy replaces out/import, so an --out holding the dataset
+  ;; would delete the dataset it was about to read.
+  (fs/with-temp-dir [tmp {:prefix "demo-build"}]
+    (fs/copy-tree fixture-dir tmp)
+    (let [before (set (map str (fs/glob tmp "**")))]
+      (is (thrown? clojure.lang.ExceptionInfo
+                   (build/build! {:out (str tmp)
+                                  :data-dir (str tmp)
+                                  :today (LocalDate/parse "2026-11-22")
+                                  :import-wfo-fn (fn [_] 0)})))
+      (is (= before (set (map str (fs/glob tmp "**"))))))))
 
 (deftest test-build-is-repeatable
   ;; Two builds with the same :today into two directories. Ids and password
