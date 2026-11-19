@@ -3,8 +3,8 @@
 
   The dataset is written against a fixed anchor day. A build shifts every date
   in it by the whole days from that anchor to the day before the build, so the
-  newest event always reads as recent. Whole days keep every time of day as it was written,
-  and a weekday moves by the same amount for every record.
+  newest event always reads as recent. Whole days keep every time of day as it
+  was written, and a weekday moves by the same amount for every record.
 
   Records are the import format's JSON, read with string keys."
   (:require [sepal.app.cli.load-import :as load-import])

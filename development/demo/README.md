@@ -10,10 +10,21 @@ clojure -M:dev:demo build --out development/demo/out [--today YYYY-MM-DD] [--dat
 Run it inside the dev shell, which supplies the SpatiaLite extension. The build
 downloads the WFO Plant List, about 35 MB, so it needs the network.
 
-It also needs S3, set the way a garden reads it: `AWS_ACCESS_KEY_ID`,
-`AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT` and `AWS_REGION`. Locally that is
-Garage, which `cloud/bin/dev-s3` runs; use its media key, and set the variables
-for the build command only.
+It also needs an S3-compatible object store with a bucket named `sepal-media`.
+Any store works, for example MinIO or Garage. Point the build at it with the
+variables a garden reads, set for the build command only:
+
+- `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`: a key that can read and
+  write the bucket.
+- `AWS_S3_ENDPOINT`: the store's URL, such as `http://localhost:9000`.
+- `AWS_REGION`: the region the store expects, such as `us-east-1`.
+
+The client puts the bucket in the hostname, so the store must answer requests
+for `sepal-media.<endpoint host>`: set `MINIO_DOMAIN` for MinIO, or
+`root_domain` for Garage. The build sends a checksum only when an operation
+requires one. A Sepal instance you start on the result uses the SDK's default
+checksums, so if the store rejects them, set
+`AWS_REQUEST_CHECKSUM_CALCULATION=when_required` for that instance too.
 
 ## What it does
 
