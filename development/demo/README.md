@@ -10,6 +10,11 @@ clojure -M:dev:demo build --out development/demo/out [--today YYYY-MM-DD] [--dat
 Run it inside the dev shell, which supplies the SpatiaLite extension. The build
 downloads the WFO Plant List, about 35 MB, so it needs the network.
 
+It also needs S3, set the way a garden reads it: `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT` and `AWS_REGION`. Locally that is
+Garage, which `cloud/bin/dev-s3` runs; use its media key, and set the variables
+for the build command only.
+
 ## What it does
 
 1. Refuses an `--out` that already holds `sepal.db`, or whose `import/` is the
@@ -20,7 +25,14 @@ downloads the WFO Plant List, about 35 MB, so it needs the network.
 4. Creates the account visitors sign in with, `demo@sepal.app`, password
    `sepaldemo`.
 5. Loads `out/import/` as that account. Any failed record stops the build.
-6. Removes the import's own activity entry, marks setup complete, and compacts
+6. Downloads the photos `photos.edn` lists into `out/photos/`, refusing any
+   whose SHA-256 differs, and uploads each to `_demo-media/` in the
+   `sepal-media` bucket unless it is already there.
+7. Adds what the import format cannot carry, from `enrich.edn`: photos, hybrid
+   parentage, propagations and what they produced, and archived locations.
+   Each photo's object is copied to `demo/` in the bucket, the key prefix of a
+   garden whose slug is `demo`.
+8. Removes the import's own activity entry, marks setup complete, and compacts
    the file.
 
 ## The dataset
@@ -31,6 +43,11 @@ downloads the WFO Plant List, about 35 MB, so it needs the network.
   written to end on.
 - `import/`: one JSON file per table, in the format `doc/import-format.md`
   describes.
+- `enrich.edn`: the photos, parentage, propagations and archived locations
+  `demo.enrich` adds after the load. Its times are written against the anchor
+  day and shifted like the rest.
+- `photos.edn`: each photo's file name, source URL, SHA-256 and media type. No
+  image is committed.
 
 The build shifts its dates by whole days, so times of day are kept as written.
 The history ends the day before the build, so an event late on the anchor day
@@ -80,4 +97,9 @@ text with a date: the build would not shift it, and
 ## Output
 
 `development/demo/out/` is ignored by git. The build writes `sepal.db` there,
-and the shifted copy of the import with the loader's `loaded.json` beside it.
+the shifted copy of the import with the loader's `loaded.json` beside it, and
+the downloaded photos in `photos/`.
+
+To see the photos, start an instance on the database with the media bucket
+`sepal-media` and the key prefix `demo/` (`MEDIA_UPLOAD_BUCKET` and
+`MEDIA_KEY_PREFIX`).

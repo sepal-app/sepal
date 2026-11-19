@@ -3,4 +3,7 @@
   "data": {"code": "GH1", "name": "Glasshouse 1"}},
  {"id": "l2",
   "created_at": "2019-03-04 10:05:00",
-  "data": {"code": "BED2", "name": "Bed 2"}}]
+  "data": {"code": "BED2", "name": "Bed 2"}},
+ {"id": "l3",
+  "created_at": "2019-03-04 10:10:00",
+  "data": {"code": "FRM", "name": "Cold frame"}}]

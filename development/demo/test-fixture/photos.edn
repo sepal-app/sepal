@@ -1,0 +1,6 @@
+;; The fixture's photo is made by demo.photos-test, so no image is committed.
+;; No request is made to :source: the tests stub every fetch.
+[{:file "fixture.jpg"
+  :source "https://example.org/fixture.jpg"
+  :sha256 "f29ef8c83e4de9a0733db1e6af82e3d9527c893c4ff6f3d60a36294b58b43037"
+  :media-type "image/jpeg"}]

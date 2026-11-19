@@ -12,11 +12,15 @@
 
 (def ^:private fixture-accession-count 2)
 
-(defn- build-fixture! [out]
+(defn- build-fixture!
+  "Enrichment is left out: by default it uploads to S3, and
+  demo.enrich-test covers it."
+  [out]
   (build/build! {:out (str out)
                  :data-dir fixture-dir
                  :today (LocalDate/parse "2026-11-22")
-                 :import-wfo-fn (fn [_] 0)}))
+                 :import-wfo-fn (fn [_] 0)
+                 :enrich-fn (fn [_db _ctx])}))
 
 (defn- query [db-path sql]
   (jdbc/execute! (jdbc/get-datasource {:dbtype "sqlite" :dbname db-path})
