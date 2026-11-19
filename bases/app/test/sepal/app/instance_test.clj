@@ -82,7 +82,7 @@
 
   (testing "the discard-mail? option is accepted"
     (is (nil? (#'instance/validate! instance/InstanceOpts
-                                    (assoc valid-instance-opts :discard-mail? true)
+                                    (assoc valid-instance-opts :discard-mail? true :noindex? true)
                                     "instance opts"))))
 
   (testing "an unknown key is rejected rather than ignored"
@@ -260,6 +260,27 @@
           (is (empty? @(:sent (:mail process))))
           (finally
             (instance/stop! discarding)
+            (fs/delete-tree dir)))))))
+
+(deftest test-noindex-sets-the-robots-header
+  (with-two-gardens
+    (fn [process ordinary _b]
+      (let [dir (fs/create-temp-dir {:prefix "sepal-noindex"})
+            db-path (str (fs/path dir "sepal.db"))
+            _ (instance/provision! {:db-path db-path})
+            hidden (instance/start! process {:slug "hidden"
+                                             :db-path db-path
+                                             :app-domain "hidden.localhost"
+                                             :media-key-prefix "hidden/"
+                                             :media-cache-dir (str (fs/path dir "cache"))
+                                             :backup-dir (str (fs/path dir "backups"))
+                                             :noindex? true})
+            get-login #(:response (-> (peri/session (instance/handler %)) (peri/request "/login")))]
+        (try
+          (is (= "noindex, nofollow" (get-in (get-login hidden) [:headers "X-Robots-Tag"])))
+          (is (nil? (get-in (get-login ordinary) [:headers "X-Robots-Tag"])))
+          (finally
+            (instance/stop! hidden)
             (fs/delete-tree dir)))))))
 
 (deftest test-mail-is-sent-without-discard-mail

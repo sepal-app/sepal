@@ -130,6 +130,9 @@
    ;; This instance drops its outbound mail instead of sending it. Each message
    ;; is logged with its recipient and subject, never its body.
    [:discard-mail? {:optional true} :boolean]
+   ;; Every response from this instance carries X-Robots-Tag: noindex, nofollow,
+   ;; asking search engines to leave the garden out of their results.
+   [:noindex? {:optional true} :boolean]
    ;; The parent domain the login route sets the remembered-gardens cookie on —
    ;; sepal.app for a managed garden, so the marketing site can read it. Unset,
    ;; no cookie is written, which is what a self-hosted install wants: its
@@ -403,7 +406,7 @@
                    forgot-password-email-from forgot-password-email-subject
                    invitation-email-from invitation-email-subject
                    backup-email-from
-                   remembered-gardens-cookie-domain]
+                   remembered-gardens-cookie-domain noindex?]
             :or {cache-manifest? true}
             :as opts}]
   (cond->
@@ -455,6 +458,7 @@
       :cookie-attrs {:http-only true
                      :same-site :lax
                      :max-age session-max-age-seconds}
+      :noindex? (boolean noindex?)
       :start-server? (boolean start-server?)
       :reload-per-request? (boolean reload-per-request?)
       :jetty {:host (or jetty-host "0.0.0.0") :port (or jetty-port 3000)}

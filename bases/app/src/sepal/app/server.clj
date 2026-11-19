@@ -140,11 +140,13 @@
                  [:head [:meta {:charset "utf-8"}] [:title (tr "Something went wrong")]]
                  [:body [:p message]]]]))}))
 
-(defmethod ig/init-key ::zodiac [_ {:keys [extensions] :as options}]
-  (let [extensions (-> extensions
-                       (conj (z.headers/init {:headers csp-headers}))
+(defmethod ig/init-key ::zodiac [_ {:keys [extensions noindex?] :as options}]
+  (let [headers (cond-> csp-headers
+                  noindex? (assoc :x-robots-tag "noindex, nofollow"))
+        extensions (-> extensions
+                       (conj (z.headers/init {:headers headers}))
                        (->> (filterv some?)))]
-    (z/start (merge options
+    (z/start (merge (dissoc options :noindex?)
                     {:routes #'routes
                      :extensions extensions
                      :error-handlers {Exception error-response}}))))
