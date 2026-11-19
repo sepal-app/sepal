@@ -82,7 +82,12 @@
 
   (testing "the discard-mail? option is accepted"
     (is (nil? (#'instance/validate! instance/InstanceOpts
-                                    (assoc valid-instance-opts :discard-mail? true :noindex? true)
+                                    (assoc valid-instance-opts :discard-mail? true)
+                                    "instance opts"))))
+
+  (testing "the noindex? option is accepted"
+    (is (nil? (#'instance/validate! instance/InstanceOpts
+                                    (assoc valid-instance-opts :noindex? true)
                                     "instance opts"))))
 
   (testing "an unknown key is rejected rather than ignored"
@@ -275,10 +280,12 @@
                                              :media-cache-dir (str (fs/path dir "cache"))
                                              :backup-dir (str (fs/path dir "backups"))
                                              :noindex? true})
-            get-login #(:response (-> (peri/session (instance/handler %)) (peri/request "/login")))]
+            get-path (fn [garden path]
+                       (:response (-> (peri/session (instance/handler garden)) (peri/request path))))]
         (try
-          (is (= "noindex, nofollow" (get-in (get-login hidden) [:headers "X-Robots-Tag"])))
-          (is (nil? (get-in (get-login ordinary) [:headers "X-Robots-Tag"])))
+          (doseq [path ["/login" "/ok"]]
+            (is (= "noindex, nofollow" (get-in (get-path hidden path) [:headers "X-Robots-Tag"])) path)
+            (is (nil? (get-in (get-path ordinary path) [:headers "X-Robots-Tag"])) path))
           (finally
             (instance/stop! hidden)
             (fs/delete-tree dir)))))))
