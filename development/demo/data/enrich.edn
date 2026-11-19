@@ -121,7 +121,13 @@
    :produces {:accession {:code "2024.0033"
                           :date-accessioned "2024-08-26"
                           :by "tomas.requena@example.org"
-                          :at "2024-08-26 14:20:00"}}}
+                          :at "2024-08-26 14:20:00"
+                          ;; The seedlings, pricked out into pots.
+                          :material {:code "A"
+                                     :quantity 41
+                                     :location ["location" "l17"]
+                                     :by "tomas.requena@example.org"
+                                     :at "2024-09-02 10:30:00"}}}}
 
   ;; From one plant, producing new material under the same accession.
   {:data {:type :cutting
@@ -152,8 +158,10 @@
    :by "elroy.castillo@example.org"
    :at "2026-10-05 08:55:00"}]
 
- ;; Emptied when the orchids moved to the Orchid House in April 2022.
+ ;; Retired when the propagation house opened. It never held accessioned
+ ;; material, so the archive route allows it. The old lath house cannot be
+ ;; archived: a plant that died there in 2019 is still recorded in it.
  :archive-locations
- [{:location ["location" "l14"]
+ [{:location ["location" "l32"]
    :by "ana.pop@example.org"
-   :at "2022-04-12 16:30:00"}]}
+   :at "2020-09-28 15:10:00"}]}

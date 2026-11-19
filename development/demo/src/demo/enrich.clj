@@ -14,12 +14,14 @@
   get the same time as their `created_at`, as the import gives its own."
   (:require [babashka.fs :as fs]
             [clojure.edn :as edn]
+            [clojure.string :as str]
             [demo.dates :as dates]
             [demo.photos :as photos]
             [reitit.core :as reitit]
             [sepal.accession.interface :as accession.i]
             [sepal.accession.interface.activity :as accession.activity]
             [sepal.activity.interface :as activity.i]
+            [sepal.app.routes.location.archive :as archive]
             [sepal.app.routes.media.link-info :as link-info]
             [sepal.app.server :as server]
             [sepal.database.interface :as db.i]
@@ -119,10 +121,21 @@
 ;;; ---------------------------------------------------------------------------
 
 (defn- archive-location!
-  "As the location archive route does it, without its check for material
-  still standing in the location."
+  "As the location archive route does it, refusing what the route refuses: a
+  location still holding material, dead or alive, or holding an active
+  location."
   [{:keys [db] :as env} {:keys [location by at]}]
-  (let [updated (location.i/set-status! db (resolve-id env location) :archived)]
+  (let [current (location.i/get-by-id db (resolve-id env location))
+        blocked (archive/blockers db current)
+        _ (when (seq blocked)
+            (throw (ex-info (format "Cannot archive %s (%s): %s"
+                                    (:location/name current)
+                                    (:location/code current)
+                                    (str/join ", " (map (fn [{:keys [reason] n :count}]
+                                                          (str n " " (name reason)))
+                                                        blocked)))
+                            {:location location :blockers blocked})))
+        updated (location.i/set-status! db (:location/id current) :archived)]
     (event! env {:type location.activity/archived
                  :by by
                  :at at
@@ -155,15 +168,15 @@
                           :taxon-rank (:taxon/rank taxon)}}))))
 
 (defn- add-material!
-  "New material under the propagation's parent accession, as the propagation's
-  product route makes it."
-  [{:keys [db] :as env} propagation {:keys [location by at] :as fields}]
+  "New material under `accession-id`, with the `material/created` event the
+  material form and the propagation's product route both write. `ids` are
+  the accession and, for a propagation's product, the propagation."
+  [{:keys [db] :as env} ids {:keys [location by at] :as fields}]
   (let [material (material.i/create!
                    db (merge {:type :plant :status :alive}
                              (dissoc fields :location :by :at)
-                             {:accession-id (:propagation/parent-accession-id propagation)
-                              :location-id (resolve-id env location)
-                              :propagation-id (:propagation/id propagation)}))]
+                             ids
+                             {:location-id (resolve-id env location)}))]
     (event! env {:type material.activity/created
                  :by by
                  :at at
@@ -176,11 +189,12 @@
 
 (defn- add-accession!
   "A new accession of the parent's taxon, as the propagation's product route
-  makes it."
-  [{:keys [db] :as env} propagation {:keys [by at] :as fields}]
+  makes it. `:material` is planted under it afterwards, as the material form
+  would add it."
+  [{:keys [db] :as env} propagation {:keys [by at material] :as fields}]
   (let [parent (accession.i/get-by-id db (:propagation/parent-accession-id propagation))
         accession (accession.i/create!
-                    db (merge (shift-dates env (dissoc fields :by :at))
+                    db (merge (shift-dates env (dissoc fields :by :at :material))
                               {:taxon-id (:accession/taxon-id parent)
                                :propagation-id (:propagation/id propagation)}))]
     (event! env {:type accession.activity/created
@@ -190,7 +204,9 @@
                  :resource-id (:accession/id accession)
                  :data {:accession-code (:accession/code accession)
                         :taxon-id (:accession/taxon-id accession)}})
-    (stamp! env :accession (:accession/id accession) at)))
+    (stamp! env :accession (:accession/id accession) at)
+    (when material
+      (add-material! env {:accession-id (:accession/id accession)} material))))
 
 (defn- add-propagation!
   "As the new propagation form does it, then what it produced. The parent
@@ -216,7 +232,10 @@
                         :parent-accession-id (:propagation/parent-accession-id propagation)}})
     (stamp! env :propagation (:propagation/id propagation) at)
     (when-let [fields (:material produces)]
-      (add-material! env propagation fields))
+      (add-material! env
+                     {:accession-id (:propagation/parent-accession-id propagation)
+                      :propagation-id (:propagation/id propagation)}
+                     fields))
     (when-let [fields (:accession produces)]
       (add-accession! env propagation fields))))
 

@@ -16,6 +16,7 @@
            [java.net.http HttpClient HttpClient$Redirect HttpRequest
             HttpResponse$BodyHandlers]
            [java.security MessageDigest]
+           [java.time Duration]
            [software.amazon.awssdk.core.checksums RequestChecksumCalculation]
            [software.amazon.awssdk.core.sync RequestBody]
            [software.amazon.awssdk.regions Region]
@@ -43,9 +44,12 @@
   [url]
   (let [client (-> (HttpClient/newBuilder)
                    (.followRedirects HttpClient$Redirect/NORMAL)
+                   (.connectTimeout (Duration/ofSeconds 30))
                    (.build))
         response (.send client
-                        (.build (HttpRequest/newBuilder (URI. url)))
+                        (-> (HttpRequest/newBuilder (URI. url))
+                            (.timeout (Duration/ofMinutes 1))
+                            (.build))
                         (HttpResponse$BodyHandlers/ofByteArray))]
     (when-not (= 200 (.statusCode response))
       (throw (ex-info (format "GET %s answered %d" url (.statusCode response))

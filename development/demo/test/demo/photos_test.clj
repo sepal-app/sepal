@@ -1,19 +1,15 @@
 (ns demo.photos-test
   (:require [babashka.fs :as fs]
-            [clojure.edn :as edn]
             [clojure.test :refer [deftest is]]
             [demo.photos :as photos])
   (:import [java.awt.image BufferedImage]
            [java.io ByteArrayOutputStream]
+           [java.security MessageDigest]
            [javax.imageio ImageIO]))
-
-(def ^:private fixture-photos
-  (edn/read-string (slurp "development/demo/test-fixture/photos.edn")))
 
 (defn- fixture-jpeg
   "The fixture's photo: an 8 by 8 green square, made here so that no image is
-  committed. The JDK's JPEG writer is deterministic, so the bytes match the
-  checksum in the fixture's photos.edn."
+  committed."
   []
   (let [image (BufferedImage. 8 8 BufferedImage/TYPE_INT_RGB)
         out (ByteArrayOutputStream.)]
@@ -21,6 +17,18 @@
       (.setRGB image x y 0x4a7a3c))
     (ImageIO/write image "jpg" out)
     (.toByteArray out)))
+
+(defn- sha256 [^bytes bs]
+  (apply str (map #(format "%02x" %)
+                  (.digest (MessageDigest/getInstance "SHA-256") bs))))
+
+(def ^:private fixture-photos
+  "Its entry, with the checksum taken from the bytes this JDK writes rather
+  than recorded, so a change in the JPEG writer cannot break the tests."
+  [{:file "fixture.jpg"
+    :source "https://example.org/fixture.jpg"
+    :sha256 (sha256 (fixture-jpeg))
+    :media-type "image/jpeg"}])
 
 (deftest test-stage-uploads-once
   (fs/with-temp-dir [cache {:prefix "demo-photos"}]
