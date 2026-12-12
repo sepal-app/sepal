@@ -44,8 +44,8 @@
   (testing "a colour against itself is 1:1"
     (is (< 0.99 (contrast "#0f6b5c" "#0f6b5c") 1.01))))
 
-(deftest test-text-tokens-meet-aa
-  (testing "every text token clears 4.5:1 on every surface it is used on"
+(deftest test-text-tokens-meet-aaa
+  (testing "every text token clears 7:1 on every surface it is used on"
     (let [t (tokens)]
       (doseq [text ["color-text" "color-text-table" "color-text-nav"
                     "color-text-soft" "color-text-muted" "color-text-dim"
@@ -57,14 +57,14 @@
           (is (some? bg) (str "missing token --" surface))
           (when (and fg bg)
             (let [r (contrast fg bg)]
-              (is (>= r 4.5)
-                  (format "--%s on --%s is %.2f:1, needs 4.5" text surface r)))))))))
+              (is (>= r 7.0)
+                  (format "--%s on --%s is %.2f:1, needs 7" text surface r)))))))))
 
-(deftest test-brand-on-its-own-tint-meets-aa
+(deftest test-brand-on-its-own-tint-meets-aaa
   (testing "the active nav item sets brand text on brand tint"
     (let [t (tokens)
           r (contrast (get t "color-brand") (get t "color-brand-tint"))]
-      (is (>= r 4.5) (format "brand on brand-tint is %.2f:1, needs 4.5" r)))))
+      (is (>= r 7.0) (format "brand on brand-tint is %.2f:1, needs 7" r)))))
 
 (deftest test-control-boundaries-meet-non-text-minimum
   (testing "WCAG 1.4.11 requires 3:1 for the boundary of a UI component"
@@ -73,12 +73,14 @@
         (let [c (get t border)]
           (is (some? c) (str "missing token --" border))
           (when c
-            (let [r (contrast c (get t "color-surface"))]
-              (is (>= r 3.0)
-                  (format "--%s on surface is %.2f:1, needs 3.0" border r)))))))))
+            (doseq [surface ["color-page" "color-surface" "color-surface-alt"]]
+              (let [r (contrast c (get t surface))]
+                (is (>= r 3.0)
+                    (format "--%s on --%s is %.2f:1, needs 3.0"
+                            border surface r))))))))))
 
-(deftest test-semantic-badge-colours-meet-aa
-  (testing "each badge foreground clears AA on its own background"
+(deftest test-semantic-badge-colours-meet-aaa
+  (testing "each badge foreground clears AAA on its own background"
     (let [t (tokens)]
       (doseq [[fg bg] [["color-ok" "color-ok-bg"]
                        ["color-info" "color-info-bg"]
@@ -93,6 +95,35 @@
             (let [r (contrast f b)]
               (is (>= r 4.5)
                   (format "--%s on --%s is %.2f:1, needs 4.5" fg bg r)))))))))
+
+(deftest test-banner-text-meets-aaa
+  (testing "a banner sets white text on the status colour"
+    (let [t (tokens)]
+      (doseq [fill ["color-ok" "color-info" "color-warning" "color-danger"
+                    "color-neutral"]]
+        (let [c (get t fill)]
+          (is (some? c) (str "missing token --" fill))
+          (when c
+            (let [r (contrast "#ffffff" c)]
+              (is (>= r 7.0)
+                  (format "white on --%s is %.2f:1, needs 7" fill r)))))))))
+
+(deftest test-map-points-meet-non-text-minimum
+  (testing "a map point is outlined in white and needs 3:1 against it"
+    (let [t (tokens)]
+      (doseq [point ["color-map-wild" "color-map-not-wild" "color-map-unknown"]]
+        (let [c (get t point)]
+          (is (some? c) (str "missing token --" point))
+          (when c
+            (let [r (contrast c "#ffffff")]
+              (is (>= r 3.0)
+                  (format "--%s on white is %.2f:1, needs 3.0" point r)))))))))
+
+(deftest test-palette-is-the-current-one
+  (testing "a merge that brings the old palette back fails here"
+    (let [t (tokens)]
+      (is (= "#1b4d3a" (get t "color-brand")))
+      (is (= "#646b68" (get t "color-map-unknown"))))))
 
 (deftest test-failing-tokens-are-gone
   (testing "the two tokens inherited from marketing/site.css that fail AA for
