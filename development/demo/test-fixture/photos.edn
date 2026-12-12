@@ -1,0 +1,8 @@
+;; The fixture's photo is made by demo.photos-test, so no image is committed.
+;; The enrichment tests read only :media-type here. demo.photos-test builds
+;; its own entry with the checksum of the bytes it generates, and stubs every
+;; fetch, so no request is made to :source.
+[{:file "fixture.jpg"
+  :source "https://example.org/fixture.jpg"
+  :sha256 "f29ef8c83e4de9a0733db1e6af82e3d9527c893c4ff6f3d60a36294b58b43037"
+  :media-type "image/jpeg"}]

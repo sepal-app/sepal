@@ -81,7 +81,9 @@
                                 "components/test/test"
                                 "components/token/test"
                                 "components/user/test"
-                                "components/validation/test"]
+                                "components/validation/test"
+                                "development/demo/src"
+                                "development/demo/test"]
                   :extra-deps {com.gearswithingears/shrubbery {:mvn/version "0.4.1"}
                                com.gfredericks/test.chuck {:mvn/version "0.2.15"}
                                kerodon/kerodon {:mvn/version "0.9.1"}
@@ -127,6 +129,12 @@
            ;; clojure -M:dev:cli create-user --email admin@example.com --password secret --role admin
            ;; clojure -M:dev:cli list-users
            :cli {:main-opts ["-m" "sepal.app.cli"]}
+
+           ;; Build the fictional garden behind the public demo. See
+           ;; development/demo/README.md.
+           ;; clojure -M:dev:demo build --out development/demo/out
+           :demo {:extra-paths ["development/demo/src"]
+                  :main-opts ["-m" "demo.build"]}
 
            ;; clojure -M:migrate path/to/sepal.db
            ;;

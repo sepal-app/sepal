@@ -140,9 +140,16 @@
                  [:head [:meta {:charset "utf-8"}] [:title (tr "Something went wrong")]]
                  [:body [:p message]]]]))}))
 
+;; A garden is an app behind a login, so search engines are asked to leave it
+;; out of their results. All a crawler can reach is the sign-in pages, and
+;; listing those would only reveal which gardens use Sepal. A robots.txt that
+;; disallowed crawling would stop a crawler from ever seeing this header.
+(def response-headers
+  (assoc csp-headers :x-robots-tag "noindex, nofollow"))
+
 (defmethod ig/init-key ::zodiac [_ {:keys [extensions] :as options}]
   (let [extensions (-> extensions
-                       (conj (z.headers/init {:headers csp-headers}))
+                       (conj (z.headers/init {:headers response-headers}))
                        (->> (filterv some?)))]
     (z/start (merge options
                     {:routes #'routes
