@@ -473,8 +473,8 @@
 
 (defn timeline-section [date activity]
   [:div {:class (html/attr "p-5" "mb-4" "rounded-lg" "bg-surface" "shadow-sm"
-                           "ring-1" "ring-black/5")}
-   [:time {:class "text-lg font-semibold text-text dark:text-white"}
+                           "ring-1" "ring-border")}
+   [:time {:class "text-lg font-semibold text-text"}
     date]
    [:ol {:class "mt-3 divide-y divide-hairline"}
     (for [item activity]

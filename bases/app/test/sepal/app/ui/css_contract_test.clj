@@ -55,6 +55,22 @@
       (is (not (re-find #"(gray|indigo|blue|green|red|yellow|purple|slate)-[0-9]{2,3}" line))
           (format "%s:%d hardcodes a palette colour" (.getPath ^java.io.File f) n)))))
 
+(def ^:private palette-colour
+  "A Tailwind palette family and shade, or a literal black or white utility.
+   Alternatives are joined so each line is tested once."
+  #"(?:gray|indigo|blue|green|red|yellow|purple|slate)-[0-9]{2,3}|(?:text|bg|border|ring)-(?:black|white)\b")
+
+(deftest test-no-palette-colour-anywhere-in-source
+  (testing "no source line names a palette colour, not only the class-like
+            ones: a default argument and a ring on a wrapper slipped past the
+            class-line scan above"
+    (let [findings (for [^java.io.File f (clj-sources)
+                         [n line] (map-indexed (fn [i l] [(inc i) l])
+                                               (str/split-lines (slurp f)))
+                         :when (re-find palette-colour line)]
+                     (format "%s:%d names a palette colour" (.getPath f) n))]
+      (is (empty? findings) (str/join "\n" findings)))))
+
 (defn- defined-spl-classes
   "Every `spl-` class the stylesheets define a rule for."
   []
