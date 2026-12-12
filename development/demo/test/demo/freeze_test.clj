@@ -43,7 +43,7 @@
           manifest (read-manifest zip)]
       (is (= #{"sepal.db" "manifest.edn"} (zip-entries zip)))
       (is (= ["fixture.jpg"] (map :file (:media manifest))))
-      (is (= #{:file :source :sha256} (set (keys (first (:media manifest))))))
+      (is (= #{:file} (set (keys (first (:media manifest))))))
       (is (= {:slug "demo" :media-bucket "sepal-media" :media-key-prefix "demo/"}
              (select-keys manifest [:slug :media-bucket :media-key-prefix])))
       (is (re-matches #"\d{4}-\d{2}-\d{2}" (:built-on manifest)))

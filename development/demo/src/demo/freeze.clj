@@ -5,7 +5,7 @@
 
   The zip holds `sepal.db` and `manifest.edn`, and no photos: each media row
   names an object under `demo/` in the media bucket, and the dispatcher copies
-  those from the baseline `demo.photos` staged, using the manifest's `:media`."
+  those from the baseline in `_demo-media/`, using the manifest's `:media`."
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
             [demo.enrich :as enrich]
@@ -26,9 +26,9 @@
     (mapv :media/s3_key (jdbc/execute! conn ["select s3_key from media order by s3_key"]))))
 
 (defn- media-entries
-  "The `photos.edn` entries, as `{:file :source :sha256}`, that the media rows
-  in `keys` use. A key that is not under the demo prefix, or names a file
-  `photos.edn` lacks, cannot be restored, so it is an error."
+  "The `photos.edn` entries, as `{:file}`, that the media rows in `keys` use.
+  A key that is not under the demo prefix, or names a file `photos.edn` lacks,
+  cannot be restored, so it is an error."
   [keys photos]
   (let [by-file (into {} (map (juxt :file identity)) photos)
         prefix enrich/media-key-prefix
@@ -41,7 +41,7 @@
             (let [photo (or (by-file file)
                             (throw (ex-info (format "photos.edn has no %s, which a media row uses" file)
                                             {:file file})))]
-              (select-keys photo [:file :source :sha256])))
+              (select-keys photo [:file])))
           (sort (distinct files)))))
 
 (defn- write-zip! [zip-path entries]

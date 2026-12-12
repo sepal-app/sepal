@@ -1,71 +1,73 @@
-;; The demo garden's photos, from belizeorchids.com. No image is committed:
-;; demo.photos/stage! downloads each from :source into out/photos/ and refuses
-;; a file whose SHA-256 differs from the one recorded here.
+;; The demo garden's photos: the originals of those on belizeorchids.com.
+;; No image is committed. Each was uploaded once, by hand, to _demo-media/
+;; in the sepal-media bucket, and the build refuses to run unless an object
+;; of the size recorded here is at that key. The SHA-256 identifies the file
+;; for anyone checking or replacing the copy in the bucket.
 [{:file "brassavola_nodosa-3.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/brassavola_nodosa-3.jpg"
-  :sha256 "f53899b76dbdda60e3114ff911dfa43d28d2ea91753b3f3f90db709f09923ac4"
+  :size 1148872
+  :sha256 "74017a68812a6459d0a2a2b8e13de3f623639fa184f610475fe8644f64635d67"
   :media-type "image/jpeg"}
  {:file "catasetum_integerrimum-8.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/catasetum_integerrimum-8.jpg"
-  :sha256 "f327e9235aaec5d82db9e817203f21337af31ed5f0428de4e16d49ac4503c3d0"
+  :size 1182464
+  :sha256 "88c94c1580eefecda3829b11cfd5d6c18dcbeb5eaf75833b952b13a497407647"
   :media-type "image/jpeg"}
  {:file "maxillaria_tenuifolia-2.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/maxillaria_tenuifolia-2.jpg"
-  :sha256 "9a9d57568a88bddf7d9d32c5d175fbbf78b058d066f2697b5acc2e17789d0c77"
+  :size 1158138
+  :sha256 "68c8d221db211fcec37c2f0ef51b4dc9851174de2f0001aa9a8901f5381ace55"
   :media-type "image/jpeg"}
  {:file "gongora_unicolor-4.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/gongora_unicolor-4.jpg"
-  :sha256 "4de5277117fce5b4c710752135c5eff1084c03bc9c695bc40986a4cc8f7765db"
+  :size 1014832
+  :sha256 "c123c725847d37ec28dfcf272d2bb4b25d5969c5e52e8e9fe3da43903e52f2f6"
   :media-type "image/jpeg"}
  {:file "isochilus_carnosiflorus-1.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/isochilus_carnosiflorus-1.jpg"
-  :sha256 "8073d3e52151a069313ef89ab7c887fa7547fc7677f943c91620e9bd7397a880"
+  :size 1156672
+  :sha256 "b3296fecd848cbd08bb043410972db478b2d69eaf06cb536c3802fa49ddfca8c"
   :media-type "image/jpeg"}
  {:file "oncidium_sphacelatum-3.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/oncidium_sphacelatum-3.jpg"
-  :sha256 "e65364c0c4d5e72c3c7dd7250f214edb29a2da990afe1f52ff3fedbaffc00175"
+  :size 1139376
+  :sha256 "b99ebf9c05ffb6756de672a6ac5b189dc72b78750b8cc402f05962aaf3bd0ce2"
   :media-type "image/jpeg"}
  {:file "encyclia_alata_subsp_alata-4.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/encyclia_alata_subsp_alata-4.jpg"
-  :sha256 "2443057f23e100186f180260c3673ff6cb79ee9b9b74f785a9ebf3b03df98a91"
+  :size 1161462
+  :sha256 "8931990dc238fd05a9b4546bbf77d857bcd9d67a77cd9f1e0ca3c3b225a60bc1"
   :media-type "image/jpeg"}
  {:file "myrmecophila_tibicinis-1.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/myrmecophila_tibicinis-1.jpg"
-  :sha256 "ccb2d9dd6844c860a399d77ea945214b3a0bb9d78d0757c1c83e1eb5959d894c"
+  :size 1207670
+  :sha256 "490f9cb45acd8d7d9807cf123089c56c043f822f03457fff2c742d80883102d7"
   :media-type "image/jpeg"}
  {:file "encyclia_radiata-3.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/encyclia_radiata-3.jpg"
-  :sha256 "8e3badcbae223d72b0b56582a8ab7167f128a64a8b2b6b5343917428eb1e1910"
+  :size 1167219
+  :sha256 "beec8b066fda6170e19a999074d152e370805dcf03cadd5e9da5e5a10b5313b4"
   :media-type "image/jpeg"}
  {:file "maxillaria_variabilis-7.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/maxillaria_variabilis-7.jpg"
-  :sha256 "3bdf19f9ea70a1432e4dcbabefa63b878c9974505947efd586820dae8eb0e69a"
+  :size 351597
+  :sha256 "675acb4ba445cee593fb887592fcb818cd614b352cbec68e14afc54eebaa1ab8"
   :media-type "image/jpeg"}
  {:file "myrmecophila_tibicinis-12.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/myrmecophila_tibicinis-12.jpg"
-  :sha256 "3325d0e6f33dc59ae8a7509b3daa11675cad6dfe2781e3188009d6444803d047"
+  :size 1285580
+  :sha256 "a36570d56e262b62db57b2587f72004c2928d8f2c11c5e73260354ce3e510c5e"
   :media-type "image/jpeg"}
  {:file "bletia_purpurea-6.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/bletia_purpurea-6.jpg"
-  :sha256 "ea8ae6e155e20bd65ded88ebe4611046c7afadff65d949adc0f530307d756628"
+  :size 1203655
+  :sha256 "f938c76f3a3a377a1bb8a7dbc247c130795edc86afa212f6106ffac1d65a192e"
   :media-type "image/jpeg"}
  {:file "catasetum_integerrimum-6.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/catasetum_integerrimum-6.jpg"
-  :sha256 "a607d17fa1b3c765237da1d9fcd2a1edc5312282e4d7f85b5eaf0c53b2efd479"
+  :size 1390989
+  :sha256 "8fb80fb9bb2920d2cbb6aec805eecbe41918b48b551e1d096830d26aa21aa97e"
   :media-type "image/jpeg"}
  {:file "epidendrum_stamfordianum-7.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/epidendrum_stamfordianum-7.jpg"
-  :sha256 "7eee8d15e06dcc071bd09bdd0ac85c871f59c23a2fbf5959046fe74714c73a34"
+  :size 1234562
+  :sha256 "a02095c02493a0e05436bb2ffa28b92485e37b18e76bf76343202091556f5cbe"
   :media-type "image/jpeg"}
  {:file "notylia_barkeri-3.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/notylia_barkeri-3.jpg"
-  :sha256 "26152bd78008dab1a61273499aa56b294d88e66647967e8eb16e349389951070"
+  :size 1207668
+  :sha256 "41f55278c3d9a04e7f1d69be001209004a4b99dc34e271145809f665af133551"
   :media-type "image/jpeg"}
  {:file "oncidium_sphacelatum-2.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/oncidium_sphacelatum-2.jpg"
-  :sha256 "6465ea4a55217444a1be8a63756158b523f098cbd88dc05457e76aaa325098a6"
+  :size 1342651
+  :sha256 "422194040d1cb2ed03b0e4b45d693f0affe9585e0b26e83abdf8565735bca03a"
   :media-type "image/jpeg"}
  {:file "encyclia_cochleata-1_2.jpg"
-  :source "https://s3.amazonaws.com/belizeorchids.com/images/orchids/256x192/encyclia_cochleata-1_2.jpg"
-  :sha256 "19b1dd4067e30310080a830368c2f7f5cd1bdd12107f1749b2db2aaf253bfba6"
+  :size 1821038
+  :sha256 "094ef235afd0d753000e12e40200ade2e40b083acb3bc38135375d4c3396132b"
   :media-type "image/jpeg"}]

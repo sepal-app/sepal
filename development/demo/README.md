@@ -37,9 +37,9 @@ checksums, so if the store rejects them, set
    `sepaldemo`. It is a shared admin, so no visitor can change its password,
    email or role and shut the others out.
 5. Loads `out/import/` as that account. Any failed record stops the build.
-6. Downloads the photos `photos.edn` lists into `out/photos/`, refusing any
-   whose SHA-256 differs, and uploads each to `_demo-media/` in the
-   `sepal-media` bucket unless it is already there.
+6. Checks that every photo `photos.edn` lists is at `_demo-media/` in the
+   `sepal-media` bucket with the size it records, and stops naming any that
+   are missing or a different size.
 7. Adds what the import format cannot carry, from `enrich.edn`: photos, hybrid
    parentage, propagations and what they produced, and archived locations.
    Each photo's object is copied to `demo/` in the bucket, the key prefix of a
@@ -56,9 +56,9 @@ clojure -M:dev:demo freeze --out development/demo/out [--data-dir DIR]
 Writes `out/demo-snapshot.zip` from the built `sepal.db`, leaving the database
 untouched. The zip holds `sepal.db` and `manifest.edn`, and no photos. The
 manifest names the slug, media bucket and key prefix, the database's schema
-version, the UTC day of the freeze, and the `photos.edn` entries (`:file`,
-`:source`, `:sha256`) that a media row uses, so whoever restores the snapshot
-knows which objects to copy from `_demo-media/` to `demo/`. Freezing fails on a
+version, the UTC day of the freeze, and the `photos.edn` entries (`:file`) that
+a media row uses, so whoever restores the snapshot knows which objects to copy
+from `_demo-media/` to `demo/`. Freezing fails on a
 media row whose key is not under `demo/` or whose file `photos.edn` lacks.
 
 ## The dataset
@@ -72,8 +72,9 @@ media row whose key is not under `demo/` or whose file `photos.edn` lacks.
 - `enrich.edn`: the photos, parentage, propagations and archived locations
   `demo.enrich` adds after the load. Its times are written against the anchor
   day and shifted like the rest.
-- `photos.edn`: each photo's file name, source URL, SHA-256 and media type. No
-  image is committed.
+- `photos.edn`: each photo's file name, size, SHA-256 and media type. No image
+  is committed: each was uploaded once, by hand, to `_demo-media/` in the
+  `sepal-media` bucket.
 
 The build shifts its dates by whole days, so times of day are kept as written.
 The history ends the day before the build, so an event late on the anchor day
@@ -123,8 +124,7 @@ text with a date: the build would not shift it, and
 ## Output
 
 `development/demo/out/` is ignored by git. The build writes `sepal.db` there,
-the shifted copy of the import with the loader's `loaded.json` beside it, and
-the downloaded photos in `photos/`.
+and the shifted copy of the import with the loader's `loaded.json` beside it.
 
 To see the photos, start an instance on the database with the media bucket
 `sepal-media` and the key prefix `demo/` (`MEDIA_UPLOAD_BUCKET` and
