@@ -155,8 +155,13 @@
     (heroicons/outline-pencil-square :size 16)]])
 
 (defn widget [& {:keys [link-info link media]}]
+  ;; The linked record is in x-data so that a save which changes the link
+  ;; changes x-data too, and the page morph replaces the widget rather than
+  ;; patching it. A patch leaves the picker inside its x-if template as it
+  ;; was, so Change link could reopen on the previous link.
   [:div#media-link-root {:x-data (json/js {:editLink false
-                                           :resourceType (:media-link/resource-type link)})
+                                           :resourceType (:media-link/resource-type link)
+                                           :resourceId (:media-link/resource-id link)})
                          :x-on:form-saved "editLink = false"}
    ;; x-show, not x-if: a morph does not update what is inside a template, so
    ;; the chip would keep showing the link the page loaded with.
