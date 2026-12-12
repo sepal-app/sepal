@@ -85,11 +85,6 @@
                                     (assoc valid-instance-opts :discard-mail? true)
                                     "instance opts"))))
 
-  (testing "the noindex? option is accepted"
-    (is (nil? (#'instance/validate! instance/InstanceOpts
-                                    (assoc valid-instance-opts :noindex? true)
-                                    "instance opts"))))
-
   (testing "an unknown key is rejected rather than ignored"
     (let [thrown (try
                    (#'instance/validate! instance/InstanceOpts
@@ -267,28 +262,14 @@
             (instance/stop! discarding)
             (fs/delete-tree dir)))))))
 
-(deftest test-noindex-sets-the-robots-header
+(deftest test-every-garden-asks-not-to-be-indexed
+  ;; A garden is an app behind a login. All a crawler can reach is its sign-in
+  ;; pages, and listing those would only reveal which gardens use Sepal.
   (with-two-gardens
-    (fn [process ordinary _b]
-      (let [dir (fs/create-temp-dir {:prefix "sepal-noindex"})
-            db-path (str (fs/path dir "sepal.db"))
-            _ (instance/provision! {:db-path db-path})
-            hidden (instance/start! process {:slug "hidden"
-                                             :db-path db-path
-                                             :app-domain "hidden.localhost"
-                                             :media-key-prefix "hidden/"
-                                             :media-cache-dir (str (fs/path dir "cache"))
-                                             :backup-dir (str (fs/path dir "backups"))
-                                             :noindex? true})
-            get-path (fn [garden path]
-                       (:response (-> (peri/session (instance/handler garden)) (peri/request path))))]
-        (try
-          (doseq [path ["/login" "/ok"]]
-            (is (= "noindex, nofollow" (get-in (get-path hidden path) [:headers "X-Robots-Tag"])) path)
-            (is (nil? (get-in (get-path ordinary path) [:headers "X-Robots-Tag"])) path))
-          (finally
-            (instance/stop! hidden)
-            (fs/delete-tree dir)))))))
+    (fn [_process garden _b]
+      (doseq [path ["/login" "/ok" "/"]]
+        (let [response (:response (-> (peri/session (instance/handler garden)) (peri/request path)))]
+          (is (= "noindex, nofollow" (get-in response [:headers "X-Robots-Tag"])) path))))))
 
 (deftest test-mail-is-sent-without-discard-mail
   (with-two-gardens
