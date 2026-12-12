@@ -1,4 +1,4 @@
-{:deps {org.clojure/clojure {:mvn/version "1.12.6"}
+{:deps {org.clojure/clojure {:mvn/version "1.12.8"}
         poly/base-app {:local/root "../../bases/app"}
 
         poly/accession {:local/root "../../components/accession"}

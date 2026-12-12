@@ -1,5 +1,5 @@
 {:paths []
- :deps {org.clojure/clojure {:mvn/version "1.12.6"}}
+ :deps {org.clojure/clojure {:mvn/version "1.12.8"}}
  :aliases {:dev {:extra-paths ["development/src"]
                  :extra-deps {poly/app-base {:local/root "bases/app"}
 
@@ -134,7 +134,7 @@
            ;; second rather than the three :dev takes: no user.clj, and a
            ;; classpath of a few jars rather than hundreds.
            :migrate {:replace-paths []
-                     :replace-deps {org.clojure/clojure {:mvn/version "1.12.6"}
+                     :replace-deps {org.clojure/clojure {:mvn/version "1.12.8"}
                                     poly/database {:local/root "components/database"}}
                      ;; sqlite-jdbc loads a native library, as :dev allows.
                      :jvm-opts ["--enable-native-access=ALL-UNNAMED"]
