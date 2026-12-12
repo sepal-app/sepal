@@ -156,7 +156,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-1.50.0-${{ matrix.browser }}
+          key: ${{ runner.os }}-playwright-1.65.2-${{ matrix.browser }}
 
       - name: Install Playwright Browser (${{ matrix.browser }})
         if: steps.playwright-cache.outputs.cache-hit != 'true'

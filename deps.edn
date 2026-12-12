@@ -94,7 +94,7 @@
 
            ;; E2E test dependencies (Playwright)
            ;; clojure -M:dev:test:test-e2e:test-runner --focus :e2e
-           :test-e2e {:extra-deps {com.microsoft.playwright/playwright {:mvn/version "1.50.0"}}}
+           :test-e2e {:extra-deps {com.microsoft.playwright/playwright {:mvn/version "1.65.2"}}}
 
            ;; clojure -M:dev:test:test-runner
            ;;
