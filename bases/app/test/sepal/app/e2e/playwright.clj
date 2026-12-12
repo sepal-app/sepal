@@ -1,6 +1,6 @@
 (ns sepal.app.e2e.playwright
   "Thin Clojure wrapper around Playwright Java API for browser automation"
-  (:import [com.microsoft.playwright Locator$ClickOptions Playwright BrowserType$LaunchOptions Page$WaitForSelectorOptions Route$FulfillOptions]
+  (:import [com.microsoft.playwright Locator$ClickOptions Playwright BrowserType$LaunchOptions Page$WaitForFunctionOptions Page$WaitForSelectorOptions Route$FulfillOptions]
            [com.microsoft.playwright.options WaitForSelectorState]))
 
 (defonce ^:dynamic *page* nil)
@@ -124,6 +124,14 @@
      (if (string? pattern)
        (.waitForURL *page* pattern options)
        (.waitForURL *page* (re-pattern pattern) options)))))
+
+(defn wait-for-function
+  "Wait until the JavaScript `expression` is truthy (with timeout in ms). A
+  promise counts as truthy, so the expression must be synchronous."
+  [expression timeout-ms]
+  (.waitForFunction *page* expression nil
+                    (doto (Page$WaitForFunctionOptions.)
+                      (.setTimeout (double timeout-ms)))))
 
 (defn wait-for-hidden
   "Wait for element to be hidden/detached (with optional timeout in ms)"
