@@ -1,7 +1,0 @@
-;; The fixture's photo. No image is committed, and the tests stub the bucket,
-;; so the size and checksum describe no real file. The enrichment tests read
-;; only :media-type here.
-[{:file "fixture.jpg"
-  :size 1234
-  :sha256 "f29ef8c83e4de9a0733db1e6af82e3d9527c893c4ff6f3d60a36294b58b43037"
-  :media-type "image/jpeg"}]
