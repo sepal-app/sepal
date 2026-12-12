@@ -29,7 +29,9 @@
            [java.time.temporal ChronoUnit]))
 
 (def demo-login
-  "The account a visitor signs in with. It is also the actor the import names."
+  "The account a visitor signs in with, created as a shared admin so that no
+  visitor can change its password, email or role. It is also the actor the
+  import names."
   {:email "demo@sepal.app" :password "sepaldemo"})
 
 (def default-data-dir "development/demo/data")
@@ -126,7 +128,7 @@
             (import-wfo-fn conn))
           (let [db (cli.system/get-db system)]
             (write-shifted-import! data-dir import-dir days)
-            (user.i/create! db (assoc demo-login :role :admin :status :active))
+            (user.i/create! db (assoc demo-login :role :admin :status :active :shared true))
             (when-not (zero? (load-import/load-import! db {:dir import-dir
                                                            :actor (:email demo-login)}))
               (throw (ex-info "The import failed; see the report above"

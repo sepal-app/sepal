@@ -74,7 +74,10 @@
               :observation/next_check_on "2027-02-09"}
              (first (query db-path "select observed_on, next_check_on
                                     from observation"))))
-      (is (some? (user-by-email db-path "demo@sepal.app"))))))
+      ;; Shared, so no visitor can change its password, email or role and
+      ;; shut the others out.
+      (is (= {:user/role "admin" :user/shared 1}
+             (select-keys (user-by-email db-path "demo@sepal.app") [:user/role :user/shared]))))))
 
 (deftest test-build-leaves-the-input-directory-clean
   (fs/with-temp-dir [tmp {:prefix "demo-build"}]

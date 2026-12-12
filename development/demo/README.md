@@ -34,7 +34,8 @@ checksums, so if the store rejects them, set
 3. Copies the dataset's `import/` to `out/import/`, moving every date by the
    days from the dataset's anchor day to the day before the build.
 4. Creates the account visitors sign in with, `demo@sepal.app`, password
-   `sepaldemo`.
+   `sepaldemo`. It is a shared admin, so no visitor can change its password,
+   email or role and shut the others out.
 5. Loads `out/import/` as that account. Any failed record stops the build.
 6. Downloads the photos `photos.edn` lists into `out/photos/`, refusing any
    whose SHA-256 differs, and uploads each to `_demo-media/` in the
