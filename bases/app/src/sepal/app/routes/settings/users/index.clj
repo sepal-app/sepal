@@ -111,7 +111,8 @@
     :priority 2
     :cell (fn [user]
             (if (and (authz/user-has-permission? viewer authz/users-change-role)
-                     (not= (:user/id user) (:user/id viewer)))
+                     (not= (:user/id user) (:user/id viewer))
+                     (not (:user/shared user)))
               (role-select user)
               (role-badge (:user/role user))))}
    {:name (tr "Status")

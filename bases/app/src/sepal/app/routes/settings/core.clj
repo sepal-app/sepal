@@ -21,12 +21,18 @@
    ["" {:name settings.routes/index
         :permission authz/profile-view
         :get (fn [_] (http/see-other settings.routes/profile))}]
+   ;; Viewing and saving are separate permissions, so a user who cannot change
+   ;; their details, as a shared user cannot, still sees them.
    ["/profile" {:name settings.routes/profile
-                :permission authz/profile-edit
-                :handler #'profile/handler}]
+                :get {:permission authz/profile-view
+                      :handler #'profile/handler}
+                :post {:permission authz/profile-edit
+                       :handler #'profile/handler}}]
    ["/security" {:name settings.routes/security
-                 :permission authz/security-edit
-                 :handler #'security/handler}]
+                 :get {:permission authz/security-view
+                       :handler #'security/handler}
+                 :post {:permission authz/security-edit
+                        :handler #'security/handler}}]
    ;; Admin only. Codes and backups have no permissions of their own, so they
    ;; go with organization-edit.
    ["/organization" {:name settings.routes/organization

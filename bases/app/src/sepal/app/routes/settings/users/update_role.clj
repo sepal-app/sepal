@@ -37,6 +37,13 @@
       (nil? target-user)
       (http/not-found)
 
+      ;; Everyone signed in to a shared user would have their role changed
+      (:user/shared target-user)
+      (-> (html/render-partial
+            (users.index/users-table-container db viewer))
+          (assoc :status 422)
+          (flash/error (tr "A shared user's role can't be changed.")))
+
       ;; Validation error
       (some? (validate-role-change db target-user new-role))
       (let [{:keys [error]} (validate-role-change db target-user new-role)]

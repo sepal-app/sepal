@@ -1,5 +1,6 @@
 (ns sepal.app.routes.settings.security
   (:require [failjure.core :as f]
+            [sepal.app.authorization :as authz]
             [sepal.app.flash :as flash]
             [sepal.app.http-response :as http]
             [sepal.app.routes.settings.layout :as layout]
@@ -34,14 +35,20 @@
     [:div {:class "mt-4"}
      (layout/save-button (tr "Change password"))]))
 
-(defn render [& {:keys [viewer errors flash]}]
+(defn render
+  "The security page. A viewer who may not change their password -- a shared
+  user -- gets a notice in place of the form."
+  [& {:keys [viewer errors flash]}]
   (layout/layout
     :viewer viewer
     :current-route settings.routes/security
     :category (tr "Account")
     :title (tr "Security")
     :flash flash
-    :content (password-form :errors errors)))
+    :content (if (authz/user-has-permission? viewer authz/security-edit)
+               (password-form :errors errors)
+               [:div {:class "spl-alert spl-alert--info"}
+                [:p (tr "This account is shared, so its details can't be changed.")]])))
 
 (def FormParams
   [:and

@@ -90,3 +90,18 @@
         (is (authz/user-has-permission? admin tag.perm/edit)))
       (testing "the role table itself is unchanged"
         (is (authz/has-permission? :admin propagation.perm/edit))))))
+
+(deftest user-has-permission?-for-a-shared-user-test
+  (doseq [role [:admin :editor :reader]
+          :let [shared {:user/role role :user/shared true}]]
+    (testing (str "a shared " (name role) " cannot edit its own profile or password")
+      (is (not (authz/user-has-permission? shared authz/profile-edit)))
+      (is (not (authz/user-has-permission? shared authz/security-edit))))
+    (testing (str "a shared " (name role) " still views them")
+      (is (authz/user-has-permission? shared authz/profile-view))
+      (is (authz/user-has-permission? shared authz/security-view)))
+    (testing (str "a shared " (name role) " keeps the rest of its role")
+      (is (= (authz/has-permission? role accession.perm/edit)
+             (boolean (authz/user-has-permission? shared accession.perm/edit))))
+      (is (= (authz/has-permission? role authz/users-change-role)
+             (boolean (authz/user-has-permission? shared authz/users-change-role)))))))

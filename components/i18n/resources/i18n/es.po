@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sepal\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-10-10 12:10-0400\n"
+"PO-Revision-Date: 2026-12-12 09:52-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: es\n"
@@ -139,77 +139,77 @@ msgid_plural "%1 weeks ago"
 msgstr[0] "Hace %1 semana"
 msgstr[1] "Hace %1 semanas"
 
-#: bases/app/src/sepal/app/delete.clj:202
+#: bases/app/src/sepal/app/delete.clj:190
 msgid "%1 material record references this"
 msgid_plural "%1 material records reference this"
 msgstr[0] "%1 registro de material hace referencia a esto"
 msgstr[1] "%1 registros de material hacen referencia a esto"
 
-#: bases/app/src/sepal/app/delete.clj:204
+#: bases/app/src/sepal/app/delete.clj:192
 msgid "%1 move in the history references this location"
 msgid_plural "%1 moves in the history reference this location"
 msgstr[0] "%1 movimiento del historial hace referencia a esta ubicación"
 msgstr[1] "%1 movimientos del historial hacen referencia a esta ubicación"
 
-#: bases/app/src/sepal/app/delete.clj:206
+#: bases/app/src/sepal/app/delete.clj:194
 msgid "%1 accession references this"
 msgid_plural "%1 accessions reference this"
 msgstr[0] "%1 accesión hace referencia a esto"
 msgstr[1] "%1 accesiones hacen referencia a esto"
 
-#: bases/app/src/sepal/app/delete.clj:208
+#: bases/app/src/sepal/app/delete.clj:196
 msgid "%1 location sits inside this one"
 msgid_plural "%1 locations sit inside this one"
 msgstr[0] "%1 ubicación se encuentra dentro de esta"
 msgstr[1] "%1 ubicaciones se encuentran dentro de esta"
 
-#: bases/app/src/sepal/app/delete.clj:210
+#: bases/app/src/sepal/app/delete.clj:198
 msgid "%1 taxon names this one as its parent"
 msgid_plural "%1 taxa name this one as their parent"
 msgstr[0] "%1 taxón nombra a este como su taxón padre"
 msgstr[1] "%1 taxones nombran a este como su taxón padre"
 
-#: bases/app/src/sepal/app/delete.clj:212
+#: bases/app/src/sepal/app/delete.clj:200
 msgid "%1 cross names this taxon as a parent"
 msgid_plural "%1 crosses name this taxon as a parent"
 msgstr[0] "%1 cruce nombra a este taxón como progenitor"
 msgstr[1] "%1 cruces nombran a este taxón como progenitor"
 
-#: bases/app/src/sepal/app/delete.clj:214
+#: bases/app/src/sepal/app/delete.clj:202
 msgid "%1 propagation names this as its parent"
 msgid_plural "%1 propagations name this as their parent"
 msgstr[0] "%1 propagación nombra esto como su material de origen"
 msgstr[1] "%1 propagaciones nombran esto como su material de origen"
 
-#: bases/app/src/sepal/app/delete.clj:216
+#: bases/app/src/sepal/app/delete.clj:204
 msgid "%1 propagation uses this taxon as a rootstock"
 msgid_plural "%1 propagations use this taxon as a rootstock"
 msgstr[0] "%1 propagación utiliza este taxón como portainjerto"
 msgstr[1] "%1 propagaciones utilizan este taxón como portainjerto"
 
-#: bases/app/src/sepal/app/delete.clj:218
+#: bases/app/src/sepal/app/delete.clj:206
 msgid "%1 propagation names this location"
 msgid_plural "%1 propagations name this location"
 msgstr[0] "%1 propagación nombra esta ubicación"
 msgstr[1] "%1 propagaciones nombran esta ubicación"
 
-#: bases/app/src/sepal/app/delete.clj:220
+#: bases/app/src/sepal/app/delete.clj:208
 msgid "%1 record came from this propagation"
 msgid_plural "%1 records came from this propagation"
 msgstr[0] "%1 registro proviene de esta propagación"
 msgstr[1] "%1 registros provienen de esta propagación"
 
-#: bases/app/src/sepal/app/delete.clj:222
+#: bases/app/src/sepal/app/delete.clj:210
 msgid "This name comes from the World Flora Online list"
 msgstr "Este nombre proviene de la lista de World Flora Online"
 
-#: bases/app/src/sepal/app/delete.clj:223
+#: bases/app/src/sepal/app/delete.clj:211
 msgid "%1 record references this"
 msgid_plural "%1 records reference this"
 msgstr[0] "%1 registro hace referencia a esto"
 msgstr[1] "%1 registros hacen referencia a esto"
 
-#: bases/app/src/sepal/app/delete.clj:232
+#: bases/app/src/sepal/app/delete.clj:220
 msgid "Cannot delete this record"
 msgstr "No se puede eliminar este registro"
 
@@ -315,46 +315,46 @@ msgstr "¿Eliminar la accesión %1?"
 msgid "Deleted accession %1"
 msgstr "Accesión %1 eliminada"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:32
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:31
 #: bases/app/src/sepal/app/routes/accession/detail/shared.clj:39
 #: bases/app/src/sepal/app/routes/accession/panel.clj:139
 msgid "Collection"
 msgstr "Recolección"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:33
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:32
 msgid "Who gathered this material, when, and from what."
 msgstr "Quién recolectó este material, cuándo y de qué."
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:36
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:35
 #: bases/app/src/sepal/app/routes/accession/panel.clj:60
 #: components/accession/src/sepal/accession/interface/search.clj:76
 msgid "Collector"
 msgstr "Recolector"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:40
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:39
 #: bases/app/src/sepal/app/routes/accession/panel.clj:61
 msgid "Collector's Number"
 msgstr "Número del recolector"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:44
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:43
 #: bases/app/src/sepal/app/routes/accession/panel.clj:62
 msgid "Collection Date"
 msgstr "Fecha de recolección"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:52
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:51
 #: bases/app/src/sepal/app/routes/accession/panel.clj:66
 msgid "Habitat"
 msgstr "Hábitat"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:57
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:56
 msgid "Associated Taxa"
 msgstr "Taxones asociados"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:62
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:61
 msgid "Remarks"
 msgstr "Comentarios"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:69
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:68
 #: bases/app/src/sepal/app/routes/activity/index.clj:115
 #: bases/app/src/sepal/app/routes/material/bulk.clj:153
 #: bases/app/src/sepal/app/routes/material/form.clj:108
@@ -375,11 +375,11 @@ msgstr "Comentarios"
 msgid "Location"
 msgstr "Ubicación"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:70
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:69
 msgid "Where it was collected, in words."
 msgstr "Dónde se recolectó, en palabras."
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:73
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:72
 #: bases/app/src/sepal/app/routes/accession/panel.clj:63
 #: bases/app/src/sepal/app/routes/contact/form.clj:98
 #: bases/app/src/sepal/app/routes/contact/index.clj:64
@@ -389,64 +389,56 @@ msgstr "Dónde se recolectó, en palabras."
 msgid "Country"
 msgstr "País"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:77
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:76
 #: bases/app/src/sepal/app/routes/accession/panel.clj:64
 msgid "Province/State"
 msgstr "Provincia/Estado"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:81
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:80
 #: bases/app/src/sepal/app/routes/accession/panel.clj:65
 msgid "Locality"
 msgstr "Localidad"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:87
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:86
 #: bases/app/src/sepal/app/routes/accession/panel.clj:67
 msgid "Coordinates"
 msgstr "Coordenadas"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:88
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:87
 msgid "Where it was collected, as a point."
 msgstr "Dónde se recolectó, como un punto."
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:91
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:90
 msgid "Latitude"
 msgstr "Latitud"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:99
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:98
 msgid "Longitude"
 msgstr "Longitud"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:108
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:107
 msgid "Coordinate System"
 msgstr "Sistema de coordenadas"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:119
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:118
 msgid "Uncertainty (m)"
 msgstr "Incertidumbre (m)"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:125
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:124
 msgid "Elevation (m)"
 msgstr "Elevación (m)"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:130
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:129
 msgid "Elevation Accuracy (m)"
 msgstr "Precisión de la elevación (m)"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:283
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:270
 msgid "Collection data updated"
 msgstr "Datos de recolección actualizados"
 
-#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:285
+#: bases/app/src/sepal/app/routes/accession/detail/collection.clj:272
 msgid "Could not save the collection data"
 msgstr "No se pudieron guardar los datos de recolección"
-
-#: bases/app/src/sepal/app/routes/accession/detail/collection_delete.clj:27
-msgid "Delete the collection data on accession %1?"
-msgstr "¿Eliminar los datos de recolección de la accesión %1?"
-
-#: bases/app/src/sepal/app/routes/accession/detail/collection_delete.clj:42
-msgid "Cleared the collection data."
-msgstr "Se eliminaron los datos de recolección."
 
 #: bases/app/src/sepal/app/routes/accession/detail/general.clj:156
 msgid "Accession updated successfully"
@@ -1280,7 +1272,7 @@ msgid "Set up your account for %1"
 msgstr "Configure su cuenta para %1"
 
 #: bases/app/src/sepal/app/routes/auth/accept_invitation.clj:37
-#: bases/app/src/sepal/app/routes/settings/profile.clj:38
+#: bases/app/src/sepal/app/routes/settings/profile.clj:46
 #: bases/app/src/sepal/app/routes/setup/admin.clj:38
 #: bases/app/src/sepal/app/routes/setup/admin.clj:104
 msgid "Full name"
@@ -1367,7 +1359,7 @@ msgstr ""
 #: bases/app/src/sepal/app/routes/contact/index.clj:55
 #: bases/app/src/sepal/app/routes/contact/panel.clj:46
 #: bases/app/src/sepal/app/routes/settings/organization.clj:58
-#: bases/app/src/sepal/app/routes/settings/profile.clj:42
+#: bases/app/src/sepal/app/routes/settings/profile.clj:51
 #: bases/app/src/sepal/app/routes/settings/users/index.clj:105
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:59
 #: bases/app/src/sepal/app/routes/setup/admin.clj:44
@@ -1860,20 +1852,20 @@ msgstr "La ubicación dentro de la cual se encuentra esta, si existe."
 #: bases/app/src/sepal/app/routes/propagation/form.clj:128
 #: bases/app/src/sepal/app/routes/propagation/index.clj:113
 #: bases/app/src/sepal/app/routes/propagation/panel.clj:70
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:117
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:118
 #: components/material/src/sepal/material/interface/search.clj:28
 #: components/propagation/src/sepal/propagation/interface/search.clj:18
 msgid "Status"
 msgstr "Estado"
 
 #: bases/app/src/sepal/app/routes/location/index.clj:77
-#: components/user/src/sepal/user/interface/spec.clj:42
+#: components/user/src/sepal/user/interface/spec.clj:51
 msgid "Active"
 msgstr "Activo"
 
 #: bases/app/src/sepal/app/routes/location/index.clj:78
 #: components/location/src/sepal/location/interface/search.clj:47
-#: components/user/src/sepal/user/interface/spec.clj:43
+#: components/user/src/sepal/user/interface/spec.clj:52
 msgid "Archived"
 msgstr "Archivado"
 
@@ -2671,7 +2663,7 @@ msgstr "Última copia de seguridad: %1"
 #: bases/app/src/sepal/app/routes/settings/codes.clj:105
 #: bases/app/src/sepal/app/routes/settings/features.clj:55
 #: bases/app/src/sepal/app/routes/settings/organization.clj:99
-#: bases/app/src/sepal/app/routes/settings/profile.clj:51
+#: bases/app/src/sepal/app/routes/settings/profile.clj:63
 msgid "Save changes"
 msgstr "Guardar cambios"
 
@@ -2717,7 +2709,7 @@ msgstr "Todavía no hay copias de seguridad."
 #: bases/app/src/sepal/app/routes/settings/features.clj:61
 #: bases/app/src/sepal/app/routes/settings/layout.clj:39
 #: bases/app/src/sepal/app/routes/settings/organization.clj:105
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:181
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:182
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:86
 #: bases/app/src/sepal/app/routes/setup/review.clj:47
 msgid "Organization"
@@ -2887,23 +2879,23 @@ msgid "Settings sections"
 msgstr "Secciones de configuración"
 
 #: bases/app/src/sepal/app/routes/settings/layout.clj:28
-#: bases/app/src/sepal/app/routes/settings/profile.clj:66
-#: bases/app/src/sepal/app/routes/settings/security.clj:41
+#: bases/app/src/sepal/app/routes/settings/profile.clj:78
+#: bases/app/src/sepal/app/routes/settings/security.clj:45
 msgid "Account"
 msgstr "Cuenta"
 
 #: bases/app/src/sepal/app/routes/settings/layout.clj:32
-#: bases/app/src/sepal/app/routes/settings/profile.clj:67
+#: bases/app/src/sepal/app/routes/settings/profile.clj:79
 msgid "Profile"
 msgstr "Perfil"
 
 #: bases/app/src/sepal/app/routes/settings/layout.clj:35
-#: bases/app/src/sepal/app/routes/settings/security.clj:42
+#: bases/app/src/sepal/app/routes/settings/security.clj:46
 msgid "Security"
 msgstr "Seguridad"
 
 #: bases/app/src/sepal/app/routes/settings/layout.clj:52
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:182
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:183
 msgid "Users"
 msgstr "Usuarios"
 
@@ -2969,13 +2961,13 @@ msgstr "Configuración de la organización actualizada correctamente"
 msgid "Could not save the organization settings"
 msgstr "No se pudo guardar la configuración de la organización"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:17
+#: bases/app/src/sepal/app/routes/settings/profile.clj:18
 #: bases/app/src/sepal/app/routes/taxon/form.clj:341
 #: bases/app/src/sepal/app/routes/taxon/form.clj:351
 msgid "Language"
 msgstr "Idioma"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:20
+#: bases/app/src/sepal/app/routes/settings/profile.clj:21
 msgid ""
 "Browser default uses the language your browser asks for, or English if Sepal "
 "has no translation for it."
@@ -2983,55 +2975,61 @@ msgstr ""
 "El valor predeterminado del navegador usa el idioma que solicita su "
 "navegador, o inglés si Sepal no tiene una traducción para él."
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:25
+#: bases/app/src/sepal/app/routes/settings/profile.clj:27
 msgid "Browser default"
 msgstr "Predeterminado del navegador"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:59
+#: bases/app/src/sepal/app/routes/settings/profile.clj:45
+#: bases/app/src/sepal/app/routes/settings/security.clj:51
+msgid "This account is shared, so its details can't be changed."
+msgstr ""
+"Esta cuenta es compartida, por lo que sus datos no se pueden modificar."
+
+#: bases/app/src/sepal/app/routes/settings/profile.clj:71
 msgid "Logout"
 msgstr "Cerrar sesión"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:77
+#: bases/app/src/sepal/app/routes/settings/profile.clj:91
 msgid "Choose a language from the list"
 msgstr "Elija un idioma de la lista"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:110
+#: bases/app/src/sepal/app/routes/settings/profile.clj:124
 msgid "Profile updated successfully"
 msgstr "Perfil actualizado correctamente"
 
-#: bases/app/src/sepal/app/routes/settings/profile.clj:112
+#: bases/app/src/sepal/app/routes/settings/profile.clj:126
 msgid "Failed to update profile"
 msgstr "No se pudo actualizar el perfil"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:19
+#: bases/app/src/sepal/app/routes/settings/security.clj:20
 msgid "Current password"
 msgstr "Contraseña actual"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:24
+#: bases/app/src/sepal/app/routes/settings/security.clj:25
 msgid "New password"
 msgstr "Contraseña nueva"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:29
+#: bases/app/src/sepal/app/routes/settings/security.clj:30
 msgid "Confirm new password"
 msgstr "Confirmar contraseña nueva"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:35
+#: bases/app/src/sepal/app/routes/settings/security.clj:36
 msgid "Change password"
 msgstr "Cambiar contraseña"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:53
+#: bases/app/src/sepal/app/routes/settings/security.clj:60
 msgid "New passwords don't match"
 msgstr "Las contraseñas nuevas no coinciden"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:72
+#: bases/app/src/sepal/app/routes/settings/security.clj:79
 msgid "Password changed successfully"
 msgstr "Contraseña cambiada correctamente"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:74
+#: bases/app/src/sepal/app/routes/settings/security.clj:81
 msgid "Current password is incorrect"
 msgstr "La contraseña actual es incorrecta"
 
-#: bases/app/src/sepal/app/routes/settings/security.clj:76
+#: bases/app/src/sepal/app/routes/settings/security.clj:83
 msgid "Could not change the password"
 msgstr "No se pudo cambiar la contraseña"
 
@@ -3071,38 +3069,38 @@ msgstr "Archivar usuario"
 msgid "Role"
 msgstr "Rol"
 
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:150
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:151
 #: bases/app/src/sepal/app/ui/pages/list.clj:63
 #: bases/app/src/sepal/app/ui/query_builder.clj:135
 msgid "Search..."
 msgstr "Buscar..."
 
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:151
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:152
 msgid "Search users"
 msgstr "Buscar usuarios"
 
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:171
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:172
 msgid "Show archived"
 msgstr "Mostrar archivados"
 
-#: bases/app/src/sepal/app/routes/settings/users/index.clj:175
+#: bases/app/src/sepal/app/routes/settings/users/index.clj:176
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:55
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:87
 msgid "Invite User"
 msgstr "Invitar usuario"
 
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:46
-#: components/user/src/sepal/user/interface/spec.clj:37
+#: components/user/src/sepal/user/interface/spec.clj:46
 msgid "Reader"
 msgstr "Lector"
 
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:47
-#: components/user/src/sepal/user/interface/spec.clj:36
+#: components/user/src/sepal/user/interface/spec.clj:45
 msgid "Editor"
 msgstr "Editor"
 
 #: bases/app/src/sepal/app/routes/settings/users/invite.clj:48
-#: components/user/src/sepal/user/interface/spec.clj:35
+#: components/user/src/sepal/user/interface/spec.clj:44
 msgid "Admin"
 msgstr "Administrador"
 
@@ -3225,11 +3223,15 @@ msgstr ""
 "No se puede eliminar al último administrador. Antes, ascienda a otro usuario "
 "a administrador."
 
-#: bases/app/src/sepal/app/routes/settings/users/update_role.clj:54
+#: bases/app/src/sepal/app/routes/settings/users/update_role.clj:45
+msgid "A shared user's role can't be changed."
+msgstr "El rol de un usuario compartido no se puede modificar."
+
+#: bases/app/src/sepal/app/routes/settings/users/update_role.clj:61
 msgid "Your role has been changed to %1"
 msgstr "Su rol ha sido cambiado a %1"
 
-#: bases/app/src/sepal/app/routes/settings/users/update_role.clj:61
+#: bases/app/src/sepal/app/routes/settings/users/update_role.clj:68
 msgid "User %1 role changed to %2"
 msgstr "El rol del usuario %1 ha cambiado a %2"
 
@@ -5026,7 +5028,7 @@ msgstr "Sin rango"
 msgid "Variety"
 msgstr "Variedad"
 
-#: components/user/src/sepal/user/interface/spec.clj:41
+#: components/user/src/sepal/user/interface/spec.clj:50
 msgid "Invited"
 msgstr "Invitado"
 
@@ -5277,6 +5279,12 @@ msgstr "Semilla"
 msgctxt "propagation_type"
 msgid "Tissue culture"
 msgstr "Cultivo de tejidos"
+
+#~ msgid "Delete the collection data on accession %1?"
+#~ msgstr "¿Eliminar los datos de recolección de la accesión %1?"
+
+#~ msgid "Cleared the collection data."
+#~ msgstr "Se eliminaron los datos de recolección."
 
 #~ msgid "no WFO ID"
 #~ msgstr "sin ID de WFO"
