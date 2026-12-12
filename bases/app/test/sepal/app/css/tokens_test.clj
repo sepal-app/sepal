@@ -7,6 +7,7 @@
             [clojure.test :refer [deftest is testing]]))
 
 (def ^:private token-resource "sepal/app/css/tokens.css")
+(def ^:private component-resource "sepal/app/css/components.css")
 
 (defn tokens
   "Parse `--name: #RRGGBB;` pairs out of the token stylesheet."
@@ -133,3 +134,23 @@
           "--color-text-faint (#7D908B) is 3.28:1 and fails at 12px")
       (is (not-any? #(= "#9aaca7" %) (vals t))
           "#9AACA7 is 2.31:1 and fails everything"))))
+
+(defn- hex->channels [hex]
+  (mapv #(Integer/parseInt (subs hex % (+ % 2)) 16) [1 3 5]))
+
+(deftest test-shadows-are-tinted-with-the-text-colour
+  (testing "every rgb(R G B / a) shadow in components.css is the text colour,
+            so shadows read as the ink rather than a second grey"
+    (let [text (hex->channels (get (tokens) "color-text"))
+          css (slurp (io/resource component-resource))
+          shadows (->> (re-seq #"rgb\((\d+) (\d+) (\d+) /" css)
+                       (map (fn [[_ r g b]]
+                              [(Integer/parseInt r)
+                               (Integer/parseInt g)
+                               (Integer/parseInt b)]))
+                       (remove #{[255 255 255]}))]
+      (is (seq shadows) "no rgb() shadows found in components.css")
+      (doseq [c shadows]
+        (is (= text c)
+            (format "shadow rgb(%d %d %d) is not the text colour rgb(%d %d %d)"
+                    (c 0) (c 1) (c 2) (text 0) (text 1) (text 2)))))))
