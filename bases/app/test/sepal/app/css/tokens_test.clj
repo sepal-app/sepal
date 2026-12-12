@@ -120,11 +120,45 @@
               (is (>= r 3.0)
                   (format "--%s on white is %.2f:1, needs 3.0" point r)))))))))
 
-(deftest test-palette-is-the-current-one
-  (testing "a merge that brings the old palette back fails here"
+(def ^:private retired-values
+  "Every colour the palette used before the current one, keyed by the token
+   that held it. Values that did not change are not listed."
+  {"color-brand" "#0f6b5c"
+   "color-brand-hover" "#0a4a40"
+   "color-brand-tint" "#e4f1ee"
+   "color-page" "#fbfcfb"
+   "color-surface-alt" "#f6f9f8"
+   "color-text" "#12211e"
+   "color-text-table" "#2c3e39"
+   "color-text-nav" "#3b4b47"
+   "color-text-soft" "#4a5c57"
+   "color-text-muted" "#5c6e69"
+   "color-text-dim" "#627771"
+   "color-hairline" "#f3f6f5"
+   "color-border-light" "#eef2f1"
+   "color-border" "#e3e8e6"
+   "color-control" "#7f9a91"
+   "color-field" "#679f92"
+   "color-ok" "#1d6b45"
+   "color-ok-bg" "#e3f1e9"
+   "color-info" "#1b5a78"
+   "color-info-bg" "#e2eef4"
+   "color-warning" "#7a4b0e"
+   "color-warning-bg" "#fbf1de"
+   "color-danger" "#8c2f26"
+   "color-danger-bg" "#f6e7e5"
+   "color-neutral" "#4a5c57"
+   "color-neutral-bg" "#eef2f1"
+   "color-map-unknown" "#1baf7a"})
+
+(deftest test-no-token-takes-a-retired-value
+  (testing "a merge that brings the old palette back fails here, whichever
+            token it reverts and whichever token the old value lands on"
     (let [t (tokens)]
-      (is (= "#1b4d3a" (get t "color-brand")))
-      (is (= "#646b68" (get t "color-map-unknown"))))))
+      (doseq [[token old] retired-values
+              [name value] t]
+        (is (not= old value)
+            (format "--%s is %s, the retired value of --%s" name value token))))))
 
 (deftest test-failing-tokens-are-gone
   (testing "the two tokens inherited from marketing/site.css that fail AA for
