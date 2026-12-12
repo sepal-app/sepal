@@ -20,7 +20,7 @@
   {:x-data (str "listSelection('" toolbar-id "')")
    :x-bind:class "{ 'spl-list-body--selecting': selected.length > 0 }"
    :x-on:htmx:before-request (str "if ($event.detail.target?.id === '" list-container-id "') clear()")
-   :x-on:htmx:after-settle "countLoaded()"
+   :x-on:htmx:after-settle (str "countLoaded(); if ($event.detail.target?.id === '" list-container-id "') reloaded()")
    :x-on:bulk-applied "applied()"})
 
 (defn action-bar [& {:keys [actions]}]
