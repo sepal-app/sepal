@@ -93,8 +93,8 @@
           (is (some? b) (str "missing token --" bg))
           (when (and f b)
             (let [r (contrast f b)]
-              (is (>= r 4.5)
-                  (format "--%s on --%s is %.2f:1, needs 4.5" fg bg r)))))))))
+              (is (>= r 7.0)
+                  (format "--%s on --%s is %.2f:1, needs 7" fg bg r)))))))))
 
 (deftest test-banner-text-meets-aaa
   (testing "a banner sets white text on the status colour"
