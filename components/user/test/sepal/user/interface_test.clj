@@ -99,3 +99,21 @@
       (is (thrown? Exception
                    (jdbc.sql/update! *db* :user {:list_columns "not json"}
                                      {:id (:user/id user)}))))))
+
+(deftest test-shared
+  (let [create! (fn [extra]
+                  (user.i/create! *db* (merge {:email (str (random-uuid) "@test.com")
+                                               :password "password123"
+                                               :role :admin}
+                                              extra)))]
+    (testing "a user is not shared unless created so"
+      (let [user (create! {})]
+        (is (false? (:user/shared user)))
+        (is (false? (:user/shared (user.i/get-by-id *db* (:user/id user)))))))
+
+    (testing "a user created shared reads back shared, however it is fetched"
+      (let [user (create! {:shared true})]
+        (is (true? (:user/shared user)))
+        (is (true? (:user/shared (user.i/get-by-id *db* (:user/id user)))))
+        (is (true? (:user/shared (user.i/get-by-email *db* (:user/email user)))))
+        (is (true? (:user/shared (user.i/verify-password *db* (:user/email user) "password123"))))))))

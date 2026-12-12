@@ -11,7 +11,8 @@ CREATE TABLE "user" (
   created_at text not null default (datetime('now')),
   updated_at text not null default (datetime('now'))
 , language text, list_columns text
-  CHECK (list_columns IS NULL OR json_valid(list_columns))) strict;
+  CHECK (list_columns IS NULL OR json_valid(list_columns)), shared integer not null default 0
+  CHECK (shared in (0, 1))) strict;
 CREATE TABLE location (
   id integer primary key autoincrement,
   code text not null,
@@ -784,3 +785,4 @@ INSERT INTO "schema_version" (version, applied_at) VALUES ('20261003140000', '20
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261005120000', '2026-10-05 12:00:00');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261006120000', '2026-10-06 12:00:00');
 INSERT INTO "schema_version" (version, applied_at) VALUES ('20261010120000', '2026-10-10 12:00:00');
+INSERT INTO "schema_version" (version, applied_at) VALUES ('20261212120000', '2026-12-12 12:00:00');

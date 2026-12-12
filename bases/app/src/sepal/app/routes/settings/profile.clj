@@ -1,5 +1,6 @@
 (ns sepal.app.routes.settings.profile
   (:require [failjure.core :as f]
+            [sepal.app.authorization :as authz]
             [sepal.app.flash :as flash]
             [sepal.app.http-response :as http]
             [sepal.app.routes.auth.routes :as auth.routes]
@@ -12,7 +13,7 @@
             [sepal.validation.interface :as validation.i]
             [zodiac.core :as z]))
 
-(defn- language-select [& {:keys [value errors]}]
+(defn- language-select [& {:keys [value errors disabled]}]
   (ui.form/field
     :label (tr "Language")
     :name "language"
@@ -21,6 +22,7 @@
     :input [:select {:name "language"
                      :id "language"
                      :class "spl-input spl-select"
+                     :disabled (boolean disabled)
                      :aria-describedby (ui.form/description-id "language")}
             [:option {:value ""} (tr "Browser default")]
             (for [locale (cons i18n/source-locale
@@ -30,34 +32,44 @@
                         :selected (when (= locale value) "selected")}
                (i18n/display-name locale)])]))
 
-(defn profile-form [& {:keys [values errors]}]
+(defn profile-form
+  "The profile form. Read-only, with no way to save, for a viewer who may not
+  edit their profile -- a shared user."
+  [& {:keys [values errors read-only?]}]
   (ui.form/form
     {:method "post"
      :action (z/url-for settings.routes/profile)}
     (ui.form/anti-forgery-field)
+    (when read-only?
+      [:div {:class "spl-alert spl-alert--info mb-4"}
+       [:p (tr "This account is shared, so its details can't be changed.")]])
     (ui.form/input-field :label (tr "Full name")
                          :name "full-name"
                          :value (:full-name values)
+                         :read-only read-only?
                          :errors (:full-name errors))
     (ui.form/input-field :label (tr "Email")
                          :name "email"
                          :type "email"
                          :value (:email values)
                          :required true
+                         :read-only read-only?
                          :errors (:email errors))
     (language-select :value (:language values)
+                     :disabled read-only?
                      :errors (:language errors))
-    [:div {:class "mt-4"}
-     (layout/save-button (tr "Save changes"))]))
+    (when-not read-only?
+      [:div {:class "mt-4"}
+       (layout/save-button (tr "Save changes"))])))
 
-(defn page-content [& {:keys [values errors]}]
+(defn page-content [& {:keys [values errors read-only?]}]
   [:div
    [:div {:class "flex justify-end mb-6"}
     [:form {:method "post" :action (z/url-for auth.routes/logout)}
      (ui.form/anti-forgery-field)
      [:button {:type "submit" :class "spl-btn spl-btn--danger spl-btn--sm"}
       (tr "Logout")]]]
-   (profile-form :values values :errors errors)])
+   (profile-form :values values :errors errors :read-only? read-only?)])
 
 (defn render [& {:keys [viewer values errors flash]}]
   (layout/layout
@@ -66,7 +78,9 @@
     :category (tr "Account")
     :title (tr "Profile")
     :flash flash
-    :content (page-content :values values :errors errors)))
+    :content (page-content :values values
+                           :errors errors
+                           :read-only? (not (authz/user-has-permission? viewer authz/profile-edit)))))
 
 (def FormParams
   [:map {:closed true}

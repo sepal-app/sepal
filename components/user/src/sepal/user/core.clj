@@ -114,7 +114,7 @@
 
 (defn verify-password [db email password]
   (when (and email password)
-    (when-let [user (->> {:select [:id :email :password :full_name :role :status]
+    (when-let [user (->> {:select [:id :email :password :full_name :role :status :shared]
                           :from :user
                           :where [:and
                                   [:= [:lower :email] (str/lower-case email)]
@@ -137,14 +137,17 @@
 (create-ns 'sepal.user.interface)
 (alias 'user.i 'sepal.user.interface)
 
-(defn factory [{:keys [db status] :as args}]
+(defn factory [{:keys [db status shared] :as args}]
   (let [data (-> (mg/generate spec/CreateUser)
                  (merge (m/decode spec/CreateUser args (mt/strip-extra-keys-transformer)))
                  ;; Remove :id so SQLite auto-generates it, avoiding conflicts
                  ;; with IDs from tests that use create! directly
                  (dissoc :id)
                  ;; Ensure status is explicitly set for tests (default to :active)
-                 (cond-> (not status) (assoc :status :active)))
+                 (cond-> (not status) (assoc :status :active))
+                 ;; Not shared unless asked: a shared user cannot save its
+                 ;; profile or password, which no other test expects
+                 (cond-> (nil? shared) (assoc :shared false)))
         result (create! db data)]
     (vary-meta result assoc :db db)))
 

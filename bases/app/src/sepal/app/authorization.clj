@@ -80,13 +80,21 @@
   [role permission]
   (contains? (get permissions role) permission))
 
+(def ^:private withheld-from-shared
+  "What a shared user does not hold, whatever its role. Many people sign in to
+  the one account, so any of them changing its email or password would shut
+  the others out."
+  #{profile-edit security-edit})
+
 (defn user-has-permission?
   "Check if a user has a specific permission based on their role. Nobody holds
-  a permission that belongs to a feature the garden has turned off."
+  a permission that belongs to a feature the garden has turned off, and a shared
+  user holds none of withheld-from-shared."
   [user permission]
   (when-let [role (:user/role user)]
     (and (has-permission? role permission)
-         (not (features/withheld? permission)))))
+         (not (features/withheld? permission))
+         (not (and (:user/shared user) (contains? withheld-from-shared permission))))))
 
 ;; Convenience predicates
 
