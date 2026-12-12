@@ -34,7 +34,8 @@
                                       {:db *db*
                                        :s3-client ::s3-client
                                        :media-upload-bucket bucket
-                                       :media-key-prefix "media/"})
+                                       :media-key-prefix "media/"
+                                       :media-max-upload-bytes 10})
                       :form-params form-params
                       :viewer viewer)))
 
@@ -117,6 +118,22 @@
                                          :form-params {"filename" "pod.jpg" "s3Key" "media/pod.jpg"}
                                          :viewer user))]
         (is (= 422 (:status response)))
+        (is (nil? (media-at "media/pod.jpg")))))))
+
+(deftest test-an-object-over-the-limit-is-deleted-and-refused
+  (tf/testing "a store that ignored the signed length still cannot keep a file over the limit"
+    {[::user.i/factory :key/user] {:db *db* :role :editor}}
+    (fn [{:keys [user]}]
+      (let [deleted (atom [])
+            response (with-redefs [aws-s3.i/delete-object (fn [_client b k] (swap! deleted conj [b k]))]
+                       (upload! user {"filename" "pod.jpg" "s3Key" "media/pod.jpg"}
+                                :context {:db *db*
+                                          :s3-client ::s3-client
+                                          :media-upload-bucket bucket
+                                          :media-key-prefix "media/"
+                                          :media-max-upload-bytes 9}))]
+        (is (= 422 (:status response)))
+        (is (= [[bucket "media/pod.jpg"]] @deleted))
         (is (nil? (media-at "media/pod.jpg")))))))
 
 (deftest test-recording-is-refused-when-uploads-are-off

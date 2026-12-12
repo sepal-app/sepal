@@ -9,13 +9,16 @@ export default (el, directive, { cleanup, evaluate }) => {
         antiForgeryToken,
         signingUrl,
         uploadedUrl,
+        maxFileSize,
         linkResourceType,
         linkResourceId,
     } = evaluate(directive.expression)
     // No `trigger` option: Dashboard binds it to the elements present when it
     // installs, and a search swaps the empty state's button for a new one. The
     // click listener below finds the trigger when the click happens instead.
-    const uppy = new Uppy()
+    // The server refuses to sign a larger file. This says so before the upload
+    // starts, naming the limit.
+    const uppy = new Uppy({ restrictions: { maxFileSize } })
         .use(Dashboard, {
             proudlyDisplayPoweredByUppy: true,
         })
@@ -40,6 +43,7 @@ export default (el, directive, { cleanup, evaluate }) => {
                     body: new URLSearchParams({
                         filename: file.name ?? "",
                         contentType: file.type || "application/octet-stream",
+                        size: String(file.size),
                     }),
                 })
                 if (!response.ok) {

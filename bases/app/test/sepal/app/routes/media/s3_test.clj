@@ -45,13 +45,14 @@
 (defn- sign [presigner form-params]
   (s3/handler ::z/context {:s3-presigner presigner
                            :media-upload-bucket "media-bucket"
-                           :media-key-prefix "media/"}
+                           :media-key-prefix "media/"
+                           :media-max-upload-bytes 1000}
               :form-params form-params))
 
 (deftest test-signing-answers-what-uppy-signs-with
   (let [presigner (test-presigner)]
     (try
-      (let [response (sign presigner {"filename" "rose.JPG" "contentType" "Image/JPEG"})
+      (let [response (sign presigner {"filename" "rose.JPG" "contentType" "Image/JPEG" "size" "1000"})
             {:strs [url key headers]} (json/parse-str (:body response))]
         (is (= 200 (:status response)))
         (is (str/includes? url "media-bucket"))
@@ -66,7 +67,7 @@
 (deftest test-a-file-without-an-extension-gets-a-key-without-one
   (let [presigner (test-presigner)]
     (try
-      (let [response (sign presigner {"filename" "README" "contentType" "text/plain"})]
+      (let [response (sign presigner {"filename" "README" "contentType" "text/plain" "size" "10"})]
         (is (re-matches #"media/[0-9a-f]+" (get (json/parse-str (:body response)) "key"))))
       (finally
         (.close presigner)))))
@@ -74,6 +75,35 @@
 (deftest test-signing-refuses-a-request-without-a-content-type
   (let [presigner (test-presigner)]
     (try
-      (is (= 422 (:status (sign presigner {"filename" "rose.jpg"}))))
+      (is (= 422 (:status (sign presigner {"filename" "rose.jpg" "size" "10"}))))
+      (finally
+        (.close presigner)))))
+
+(deftest test-signing-refuses-a-request-without-a-size
+  (let [presigner (test-presigner)]
+    (try
+      (is (= 422 (:status (sign presigner {"filename" "rose.jpg" "contentType" "image/jpeg"}))))
+      (finally
+        (.close presigner)))))
+
+(deftest test-signing-refuses-a-file-over-the-limit
+  (let [presigner (test-presigner)]
+    (try
+      (is (= 422 (:status (sign presigner {"filename" "rose.jpg"
+                                           "contentType" "image/jpeg"
+                                           "size" "1001"}))))
+      (finally
+        (.close presigner)))))
+
+(deftest test-the-url-is-signed-for-the-file-size
+  ;; The store checks the request against every signed header, so a body of
+  ;; any other length is refused.
+  (let [presigner (test-presigner)]
+    (try
+      (let [url (get (json/parse-str (:body (sign presigner {"filename" "rose.jpg"
+                                                             "contentType" "image/jpeg"
+                                                             "size" "1000"})))
+                     "url")]
+        (is (str/includes? url "X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost")))
       (finally
         (.close presigner)))))

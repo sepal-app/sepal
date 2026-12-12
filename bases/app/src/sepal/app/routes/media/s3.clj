@@ -19,7 +19,8 @@
 (def FormParams
   [:map {:closed true}
    [:filename :string]
-   [:contentType :string]])
+   [:contentType :string]
+   [:size [:int {:min 0}]]])
 
 (def ^:private signature-duration
   "How long a signed URL stays valid. The uploader signs each file just before
@@ -28,24 +29,30 @@
 
 (defn- sign
   "A presigned PUT for one file, as the JSON Uppy's `signRequest` returns: the
-  URL, the key the server chose, and the headers the URL was signed with."
+  URL, the key the server chose, and the headers the URL was signed with.
+
+  The URL is signed for the file's size, so the store refuses any other body,
+  and a size over the garden's limit is not signed at all."
   [context form-params]
-  (let [{:keys [s3-presigner media-upload-bucket media-key-prefix]} context]
+  (let [{:keys [s3-presigner media-upload-bucket media-key-prefix media-max-upload-bytes]} context]
     (f/attempt-all [data (validation.i/validate-form-values FormParams form-params)]
-      (let [;; Lowercase so the header the browser sends matches the signature.
-            content-type (s/lower-case (:contentType data))
-            extension (fs/extension (:filename data))
-            s3-key (str media-key-prefix
-                        (random-hex 20)
-                        (when (seq extension) (str "." extension)))]
-        (json/json-response
-          {:url (aws-s3.i/presign-put-url media-upload-bucket
-                                          s3-key
-                                          content-type
-                                          :duration signature-duration
-                                          :presigner s3-presigner)
-           :key s3-key
-           :headers {"content-type" content-type}}))
+      (if (> (:size data) media-max-upload-bytes)
+        (http/unprocessable-entity "This file is too large to upload")
+        (let [;; Lowercase so the header the browser sends matches the signature.
+              content-type (s/lower-case (:contentType data))
+              extension (fs/extension (:filename data))
+              s3-key (str media-key-prefix
+                          (random-hex 20)
+                          (when (seq extension) (str "." extension)))]
+          (json/json-response
+            {:url (aws-s3.i/presign-put-url media-upload-bucket
+                                            s3-key
+                                            content-type
+                                            :content-length (:size data)
+                                            :duration signature-duration
+                                            :presigner s3-presigner)
+             :key s3-key
+             :headers {"content-type" content-type}})))
       (f/when-failed [_]
         (http/unprocessable-entity "Cannot sign this upload")))))
 

@@ -4,12 +4,13 @@
   (:import [java.time Duration]))
 
 (defn presign-put-url
-  [bucket key content-type & {:keys [duration md5 metadata presigner]
+  [bucket key content-type & {:keys [content-length duration md5 metadata presigner]
                               :or {duration (Duration/ofHours 8)
                                    metadata {}}}]
   (core/presign-put-url bucket
                         key
                         content-type
+                        :content-length content-length
                         :duration duration
                         :md5 md5
                         :metadata metadata

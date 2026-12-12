@@ -77,17 +77,21 @@
 
   If an md5 is provided it should be base64 encoded.
 
+  A `content-length` is signed into the URL, so the store refuses a body of
+  any other length.
+
   `presigner` is required. Falling back to one built on the SDK's default
   credential chain signed with whatever credentials the host happened to
   have, or failed with an error naming every AWS profile on it.
   "
-  [bucket key content-type & {:keys [duration md5 presigner metadata]}]
+  [bucket key content-type & {:keys [content-length duration md5 presigner metadata]}]
   (when (nil? presigner)
     (throw (IllegalArgumentException. "presign-put-url needs a presigner")))
   (let [builder (cond-> (doto (PutObjectRequest/builder)
                           (.bucket bucket)
                           (.key key)
                           (.contentType (s/lower-case content-type)))
+                  content-length (.contentLength (long content-length))
                   md5 (.contentMD5 md5)
                   metadata (.metadata (cske/transform-keys csk/->kebab-case-string metadata)))
         obj-req (.build builder)
