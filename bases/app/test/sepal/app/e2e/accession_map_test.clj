@@ -59,6 +59,12 @@
             (is (= "1 of 2 results have coordinates" (pw/text-content ".spl-map-status"))))
 
           (testing "clicking a point opens the side panel"
+            ;; The feature count is set before MapLibre has drawn the point.
+            (pw/evaluate "document.querySelector('sepal-map').handle.then(h => { window.__handle = h })")
+            (pw/wait-for-function (str "window.__handle.map.queryRenderedFeatures("
+                                       " window.__handle.map.project([-88.77, 17.25]),"
+                                       " {layers: ['points']}).length > 0")
+                                  10000)
             (let [[x y] (pw/evaluate (str "document.querySelector('sepal-map').handle.then(h => {"
                                           " const p = h.map.project([-88.77, 17.25]);"
                                           " const r = h.map.getCanvas().getBoundingClientRect();"

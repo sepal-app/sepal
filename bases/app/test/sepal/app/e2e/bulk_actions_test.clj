@@ -141,6 +141,9 @@
 
           (testing "after an action the dialog is reset and focus is on the search"
             (pw/wait-for-selector "#list-toolbar" 5000)
+            ;; The search takes focus once the list has reloaded, after the
+            ;; toolbar is already back, so wait for focus itself.
+            (pw/wait-for-function "document.activeElement && document.activeElement.id === 'q'" 5000)
             (is (= "q" (pw/evaluate "document.activeElement.id")))
             (is (= "alive" (pw/evaluate "document.getElementById('status-bulk-status').value")))
             (is (= "" (pw/evaluate "document.getElementById('reason-bulk-status').value"))))

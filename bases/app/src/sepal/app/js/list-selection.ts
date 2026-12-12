@@ -3,8 +3,8 @@
 type ListSelection = {
     selected: string[]
     loaded: number
+    focusSearch: boolean
     $root: HTMLElement
-    $nextTick(callback: () => void): Promise<void>
     clear(): void
     allLoaded(): boolean
     countLoaded(): void
@@ -31,6 +31,8 @@ export function listSelection(toolbarId: string) {
     return {
         selected: [] as string[],
         loaded: 0,
+        // Set by applied(): the search takes focus once the list reloads.
+        focusSearch: false,
         init(this: ListSelection) {
             this.countLoaded()
         },
@@ -72,9 +74,18 @@ export function listSelection(toolbarId: string) {
             const toolbar = document.getElementById(toolbarId)
             if (!(toolbar instanceof HTMLFormElement)) return
             toolbar.requestSubmit()
-            this.$nextTick(() => {
-                toolbar.querySelector<HTMLInputElement>("input[name=q]")?.focus()
-            })
+            this.focusSearch = true
+        },
+        // The list has reloaded. The toolbar is hidden while rows are
+        // selected, and x-show reveals it on a timer of its own, so focusing
+        // the search any sooner can land on a hidden input and be ignored.
+        reloaded(this: ListSelection) {
+            if (!this.focusSearch) return
+            this.focusSearch = false
+            document
+                .getElementById(toolbarId)
+                ?.querySelector<HTMLInputElement>("input[name=q]")
+                ?.focus()
         },
     }
 }
