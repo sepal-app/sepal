@@ -285,7 +285,7 @@
   "Add `data-dir/enrich.edn` to the garden in `db`.
 
   `loaded` is the import's `{[table source-id] sepal-id}`. `sizes` is
-  `demo.photos/stage!`'s result. `copy-fn` takes a bucket and two keys and
+  `demo.photos/staged-sizes`'s result. `copy-fn` takes a bucket and two keys and
   defaults to an S3 copy through the settings a garden reads."
   [db {:keys [loaded data-dir shift-days media-bucket sizes copy-fn]
        :or {media-bucket photos/default-bucket}}]

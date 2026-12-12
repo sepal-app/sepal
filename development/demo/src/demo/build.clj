@@ -88,13 +88,11 @@
   (jdbc/execute! db ["VACUUM"]))
 
 (defn- enrich-with-photos
-  "The default `:enrich-fn`: stage the dataset's photos in the media bucket,
-  downloading them into `out/photos/`, then enrich the garden."
-  [out]
-  (fn [db {:keys [data-dir] :as ctx}]
-    (let [sizes (photos/stage! {:photos (photos/read-photos data-dir)
-                                :cache-dir (str (fs/path out "photos"))})]
-      (enrich/enrich! db (assoc ctx :sizes sizes)))))
+  "The default `:enrich-fn`: check that the dataset's photos are staged in the
+  media bucket, then enrich the garden."
+  [db {:keys [data-dir] :as ctx}]
+  (let [sizes (photos/staged-sizes {:photos (photos/read-photos data-dir)})]
+    (enrich/enrich! db (assoc ctx :sizes sizes))))
 
 (defn build!
   "Build the demo garden at `out/sepal.db`. Returns
@@ -102,7 +100,7 @@
 
   `:import-wfo-fn` takes one connection and loads the plant list. `:enrich-fn`
   is called as `(enrich-fn db {:loaded :data-dir :shift-days})` after the load,
-  to add what the import format cannot carry. The default stages the photos in
+  to add what the import format cannot carry. The default checks the photos in
   S3 and runs `demo.enrich/enrich!`."
   [{:keys [out data-dir today import-wfo-fn enrich-fn]
     :or {data-dir default-data-dir
@@ -110,7 +108,7 @@
   (let [db-path (str (fs/path out "sepal.db"))
         import-dir (str (fs/path out "import"))
         today (or today (LocalDate/now ZoneOffset/UTC))
-        enrich-fn (or enrich-fn (enrich-with-photos out))]
+        enrich-fn (or enrich-fn enrich-with-photos)]
     (when (fs/exists? db-path)
       (throw (ex-info (format "A database already exists at %s" db-path)
                       {:db-path db-path})))
