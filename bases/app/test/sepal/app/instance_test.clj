@@ -960,6 +960,19 @@ msgstr \"Tu jardín Sepal está listo.\"
       (is (= version
              (get-in config [:sepal.app.server/zodiac :request-context :schema-version]))))))
 
+(deftest test-the-request-context-carries-the-upload-limit
+  ;; Asserted against the config instance-config builds, for the reason given
+  ;; on test-the-request-context-carries-the-schema-version.
+  (let [limit (fn [opts]
+                (get-in (#'instance/instance-config {:master-secret master} opts)
+                        [:sepal.app.server/zodiac :request-context :media-max-upload-bytes]))]
+    (testing "omitted, the limit is the default"
+      (is (= (* instance/default-media-max-upload-size-mb 1024 1024)
+             (limit valid-instance-opts))))
+    (testing "set, the option's megabytes as bytes"
+      (is (= (* 50 1024 1024)
+             (limit (assoc valid-instance-opts :media-max-upload-size-mb 50)))))))
+
 (deftest test-the-request-context-carries-a-backup-store
   ;; Asserted against the config instance-config builds rather than a started
   ;; instance, for the reason spelled out on

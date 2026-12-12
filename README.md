@@ -128,6 +128,7 @@ Optional. Any S3-compatible store works, Cloudflare R2 included. Without
 | `MEDIA_UPLOAD_BUCKET` | `media` | Bucket for media uploads |
 | `MEDIA_KEY_PREFIX` | `media/` | Prefix every media key is stored under. Must end in a slash |
 | `IMAGE_CACHE_SIZE_MB` | `500` | Thumbnail cache ceiling, cached under `$SEPAL_DATA_HOME/cache` |
+| `MEDIA_MAX_UPLOAD_SIZE_MB` | `500` | Largest file a user can upload |
 
 With Cloudflare R2 specifically:
 

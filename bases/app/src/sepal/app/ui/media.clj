@@ -236,6 +236,7 @@
            (json/js (cond-> {:antiForgeryToken (force *anti-forgery-token*)
                              :signingUrl (z/url-for media.routes/s3)
                              :uploadedUrl (z/url-for media.routes/uploaded)
+                             :maxFileSize (get-in z/*request* [::z/context :media-max-upload-bytes])
                              :trigger (str "#upload-button, #" empty-upload-id)}
                       link-resource-type (assoc :linkResourceType link-resource-type
                                                 :linkResourceId link-resource-id)))}]))

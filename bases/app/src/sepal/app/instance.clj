@@ -79,6 +79,8 @@
    ;; When present, :smtp is not used and no client is built.
    [:mail {:optional true} [:fn #(satisfies? mail.p/MailClient %)]]])
 
+(def default-media-max-upload-size-mb 500)
+
 (def InstanceOpts
   [:map {:closed true}
    [:slug Slug]
@@ -105,6 +107,9 @@
    [:backup-store {:optional true}
     [:fn #(satisfies? backup.p/BackupStore %)]]
    [:media-cache-size-mb {:optional true} pos-int?]
+   ;; The largest file a user can upload, in MB. Omitted, it is
+   ;; default-media-max-upload-size-mb.
+   [:media-max-upload-size-mb {:optional true} pos-int?]
    [:start-server? {:optional true} :boolean]
    [:jetty-host {:optional true} [:maybe :string]]
    [:jetty-port {:optional true} pos-int?]
@@ -397,7 +402,7 @@
     (:mail process)))
 
 (defn- instance-config
-  [process {:keys [slug db-path schema-version app-domain app-base-url media-key-prefix media-cache-dir media-cache-size-mb backup-dir backup-store
+  [process {:keys [slug db-path schema-version app-domain app-base-url media-key-prefix media-cache-dir media-cache-size-mb media-max-upload-size-mb backup-dir backup-store
                    start-server? jetty-host jetty-port
                    vite hot-reload reload-per-request? cache-manifest?
                    forgot-password-email-from forgot-password-email-subject
@@ -486,6 +491,9 @@
                         :media-transform-service (ig/ref :sepal.media-transform.interface/service)
                         :media-upload-bucket (:media-upload-bucket process)
                         :media-key-prefix media-key-prefix
+                        :media-max-upload-bytes (* (or media-max-upload-size-mb
+                                                       default-media-max-upload-size-mb)
+                                                   1024 1024)
                         :backup-dir backup-dir
                         :backup-store (resolve-backup-store backup-store backup-dir)
                         :backup-email-from (or backup-email-from default-backup-email-from)

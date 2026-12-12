@@ -23,8 +23,11 @@
 (defn- uploaded-object
   "The object at `s3-key`, as S3 describes it. The browser names the key, so it
   must be under this garden's prefix, not already a media item's, and S3 must
-  hold an object there."
-  [{:keys [db s3-client media-upload-bucket] :as context} s3-key]
+  hold an object there.
+
+  An object over the garden's upload limit is deleted. The signed URL already
+  limits the size, but not every store checks a signed length."
+  [{:keys [db s3-client media-upload-bucket media-max-upload-bytes] :as context} s3-key]
   (cond
     (not (media.keys/own-key? context {:media/s3-bucket media-upload-bucket
                                        :media/s3-key s3-key}))
@@ -35,8 +38,16 @@
 
     :else
     (f/attempt-all [object (f/try* (aws-s3.i/head-object s3-client media-upload-bucket s3-key))]
-      (or object
-          (error.i/error :not-found "No object was uploaded at this key")))))
+      (cond
+        (nil? object)
+        (error.i/error :not-found "No object was uploaded at this key")
+
+        (> (:content-length object) media-max-upload-bytes)
+        ;; Refused whether or not the delete succeeds.
+        (do (f/try* (aws-s3.i/delete-object s3-client media-upload-bucket s3-key))
+            (error.i/error :too-large "The object is over the upload limit"))
+
+        :else object))))
 
 (defn- create-media
   [{:keys [::z/context form-params viewer]}]
