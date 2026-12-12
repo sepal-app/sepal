@@ -76,6 +76,3 @@ devenv.local.yaml
 
 # direnv
 .direnv
-
-# The demo garden build writes its database here
-development/demo/out/

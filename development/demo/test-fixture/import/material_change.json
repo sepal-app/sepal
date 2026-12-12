@@ -1,7 +1,0 @@
-[{"id": "mc1",
-  "refs": {"material_id": {"table": "material", "id": "m1"},
-           "from_location_id": {"table": "location", "id": "l1"},
-           "to_location_id": {"table": "location", "id": "l2"}},
-  "data": {"quantity": 1,
-           "reason": "divided",
-           "changed_at": "2024-06-12 08:45:00"}}]

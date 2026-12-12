@@ -1,6 +1,0 @@
-[{"id": "c1",
-  "created_at": "2019-03-05 09:20:00",
-  "refs": {"accession_id": {"table": "accession", "id": "a1"}},
-  "data": {"collected_date": "2018-11-14",
-           "collector": "A. Fictional",
-           "country": "Belize"}}]
