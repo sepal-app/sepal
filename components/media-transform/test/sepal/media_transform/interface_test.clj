@@ -194,9 +194,14 @@
   (let [{:keys [path]} (media-transform.i/get-or-transform *cache-ds* *temp-dir* 1 "tif"
                                                            (constantly (fixture "cmyk.tif"))
                                                            {:width 64 :height 48})
-        c (java.awt.Color. (.getRGB (ImageIO/read (io/file path)) 32 24))]
-    (is (> (.getGreen c) (+ 60 (.getRed c))) "green, not inverted or grey")
-    (is (> (.getGreen c) (+ 60 (.getBlue c))))))
+        c (java.awt.Color. (.getRGB (ImageIO/read (io/file path)) 32 24))
+        [hue saturation] (java.awt.Color/RGBtoHSB (.getRed c) (.getGreen c) (.getBlue c) nil)]
+    ;; The fixture has no embedded profile, so the shade of green depends on
+    ;; the CMYK profile the reader falls back to: macOS's Generic CMYK Profile
+    ;; gives a deep blue-green, other systems a purer green. Inverted CMYK
+    ;; comes out magenta, and a lost conversion grey.
+    (is (< 90 (* 360 hue) 170) "green, not inverted")
+    (is (> saturation 0.5) "a colour, not grey")))
 
 (deftest test-an-image-over-the-pixel-cap-is-not-decoded
   (let [source (create-test-image (io/file *temp-dir* "big.jpg") 400 300)]
