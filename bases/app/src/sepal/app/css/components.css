@@ -87,6 +87,21 @@
  * Forms are roomy where lists are dense: volunteers use these occasionally and
  * need space and unambiguous labels. */
 .spl-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+/* A one-field form with its button beside the input, such as adding a tag.
+ * The field's parts join the form's grid, so the button lines up with the
+ * input rather than with the bottom of the help text under it. */
+.spl-inline-form {
+  display: grid;
+  grid-template-columns: max-content auto;
+  justify-content: start;
+  column-gap: 8px;
+  row-gap: 5px;
+  align-items: center;
+}
+.spl-inline-form > .spl-field { display: contents; }
+.spl-inline-form > .spl-field > * { grid-column: 1; }
+.spl-inline-form > button { grid-column: 2; grid-row: 2; }
 .spl-label { font: 500 13px/1.3 var(--font-sans); color: var(--color-text-soft); }
 .spl-required { color: var(--color-brand); }
 .spl-input {

@@ -73,12 +73,12 @@
   (ui.form/form
     (merge ui.page/region-swap
            {:hx-post (z/url-for taxon.routes/detail-synonyms {:id (:taxon/id taxon)})
-            :class "flex items-end gap-2"})
+            :class "spl-inline-form"})
     (ui.form/anti-forgery-field)
     (ui.form/input-field :label (tr "Synonym name")
                          :name "synonym-name"
                          :required true)
-    [:button {:type "submit" :class "spl-btn spl-btn--primary"} (tr "Add")]))
+    (ui.form/submit-button {:class "spl-btn spl-btn--primary"} (tr "Add"))))
 
 (defn page-content [& {:keys [synonyms taxon]}]
   (taxon.shared/page

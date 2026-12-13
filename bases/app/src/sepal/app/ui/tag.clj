@@ -44,14 +44,14 @@
    (ui.form/form
      (merge ui.page/region-swap
             {:hx-post action
-             :class "flex items-end gap-2"})
+             :class "spl-inline-form"})
      (ui.form/anti-forgery-field)
      (ui.form/input-field :label (tr "Tag")
                           :name "tag-name"
                           :required true
                           :input-attrs {:list "tag-options"}
                           :help (tr "Start typing an existing tag, or type a new name."))
-     [:button {:type "submit" :class "spl-btn spl-btn--primary"} (tr "Add")])])
+     (ui.form/submit-button {:class "spl-btn spl-btn--primary"} (tr "Add")))])
 
 (defn section [& {:keys [tags all-tags action remove-url-fn]}]
   [:div {:class "grid gap-4"}
