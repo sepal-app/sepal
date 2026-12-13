@@ -2,9 +2,12 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [dev.onionpancakes.chassis.core :as chassis]
+            [sepal.app.routes.taxon.detail.synonyms :as synonyms]
             [sepal.app.ui.button :as button]
             [sepal.app.ui.form :as form]
-            [sepal.app.ui.page :as page])
+            [sepal.app.ui.page :as page]
+            [sepal.app.ui.tag :as tag]
+            [zodiac.core :as z])
   (:import [org.jsoup Jsoup]))
 
 (defn- parse [hiccup] (Jsoup/parseBodyFragment (chassis/html hiccup)))
@@ -102,3 +105,15 @@
         "a field's own request must not sync on the form and drop a Save")
     (is (every? disinherit ["hx-target" "hx-select"])
         "a field's own request must not swap the page region")))
+
+(deftest test-add-buttons-wait-for-a-name
+  (testing "an Add button beside a required name field stays disabled until
+            the field holds a change, so it lights up when there is something
+            to add"
+    (with-redefs [z/url-for (constantly "/x")]
+      (doseq [[what form-el] [["tag" (tag/add-form :action "/x" :all-tags [])]
+                              ["synonym" (#'synonyms/add-form :taxon {:taxon/id 1})]]]
+        (let [button (.selectFirst (parse form-el) "button[type=submit]")]
+          (is (some? button) (str "the " what " form has a submit button"))
+          (is (= "!dirty || !valid || submitting" (.attr button "x-bind:disabled"))
+              (str "the " what " form's Add button is bound to the form state")))))))

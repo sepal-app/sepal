@@ -1,9 +1,8 @@
 (ns sepal.app.ui.button
   "Buttons and button-shaped links.
 
-  These were Tailwind UI boilerplate hardcoded to bg-indigo-600 with an
-  indigo focus ring, in an app themed emerald — one of the four unrelated
-  accent families the design replaced with a single brand green."
+  Every colour comes from the tokens, so the brand green is the only accent
+  a button can carry."
   (:require [sepal.app.html :as html]
             [sepal.app.ui.tooltip :as tooltip]))
 

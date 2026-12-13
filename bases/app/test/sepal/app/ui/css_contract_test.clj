@@ -21,39 +21,20 @@
        (filter #(.isFile ^java.io.File %))
        (filter #(str/ends-with? (.getName ^java.io.File %) ".clj"))))
 
-(def ^:private class-string-line
-  "A line holding only a string of lowercase class-like tokens, plus closing
-   delimiters — a continuation of a multi-line class expression. Docstrings are
-   excluded by requiring lowercase throughout: \"Export modal component for CSV
-   downloads.\" is also a lone string line, and matching it made this gate
-   report 27 findings of which 3 were real.
+(def ^:private palette-colour
+  "A Tailwind palette family and shade, or a literal black or white utility."
+  #"(?:gray|indigo|blue|green|red|yellow|purple|slate)-[0-9]{2,3}|(?:text|bg|border|ring)-(?:black|white)\b")
 
-   It has to allow several strings on one line: an `html/attr` call wraps, and
-   the line carrying \"rounded-md\" \"text-white\" \"bg-green-700\" was invisible to
-   the single-string version of this pattern."
-  #"^\s*(?:\"[a-z0-9 :/\[\]()%.,#-]*\"\s*)+[\s)}\]]*$")
-
-(defn- class-lines
-  "Lines that plausibly carry class names, with their 1-based numbers.
-
-   Scanning every line instead matches Clojure code — `(defn table`,
-   `table/card-table`, `:as select` — and drowns the real findings. Precision
-   matters more than reach here: a gate that cries wolf gets ignored."
-  [f]
-  (->> (str/split-lines (slurp f))
-       (map-indexed (fn [i l] [(inc i) l]))
-       (filter (fn [[_ l]]
-                 (or (str/includes? l ":class")
-                     (str/includes? l "html/attr")
-                     (re-matches class-string-line l))))))
-
-(deftest test-no-hardcoded-palette
-  (testing "no Clojure file hardcodes a colour — the app had four unrelated
-            accent families and 52 hardcoded grays before this"
-    (doseq [f (clj-sources)
-            [n line] (class-lines f)]
-      (is (not (re-find #"(gray|indigo|blue|green|red|yellow|purple|slate)-[0-9]{2,3}" line))
-          (format "%s:%d hardcodes a palette colour" (.getPath ^java.io.File f) n)))))
+(deftest test-no-palette-colour-anywhere-in-source
+  (testing "no source line names a palette colour, not only the class-like
+            ones: a default argument and a ring on a wrapper once slipped past a
+            scan limited to class-like lines"
+    (let [findings (for [^java.io.File f (clj-sources)
+                         [n line] (map-indexed (fn [i l] [(inc i) l])
+                                               (str/split-lines (slurp f)))
+                         :when (re-find palette-colour line)]
+                     (format "%s:%d names a palette colour" (.getPath f) n))]
+      (is (empty? findings) (str/join "\n" findings)))))
 
 (defn- defined-spl-classes
   "Every `spl-` class the stylesheets define a rule for."
