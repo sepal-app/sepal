@@ -647,6 +647,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--color-surface);
 }
 
 /* The rail is viewport-height and sticks, so Settings sits at the bottom of
