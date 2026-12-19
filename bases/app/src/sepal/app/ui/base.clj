@@ -10,6 +10,9 @@
     [:title (or title "Sepal")]
     [:meta {:name "description" :content ""}]
     [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
+    [:link {:rel "icon"
+            :type "image/svg+xml"
+            :href (html/static-url "app/ui/img/favicon.svg")}]
     [:style "[x-cloak] {display: none !important;}"]
     [:link {:rel "stylesheet"
             :href (html/static-url "app/css/main.css")}]

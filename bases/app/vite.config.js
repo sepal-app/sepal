@@ -21,6 +21,7 @@ export default defineConfig({
                 "~/routes/auth/page.ts",
                 "~/routes/media/css/media.css",
                 "~/routes/setup/setup.ts",
+                "~/ui/img/favicon.svg",
                 "~/ui/page.ts",
             ],
         },

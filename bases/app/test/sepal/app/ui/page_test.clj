@@ -159,3 +159,17 @@
                          "button")]
     (is (= #{"hx-target" "hx-select"}
            (set (str/split (.attr el "hx-disinherit") #" "))))))
+
+(deftest test-head-links-the-favicon
+  (tf/testing "the favicon resolves through the Vite manifest"
+    {[::user.i/factory :key/user] {:db *db*
+                                   :password "testpassword123"
+                                   :role :editor}}
+    (fn [{:keys [user]}]
+      (let [sess (app.test/login (:user/email user) "testpassword123")
+            {:keys [response]} (peri/request sess "/accession/")
+            href (some-> (Jsoup/parse ^String (:body response))
+                         (.selectFirst "head link[rel=icon]")
+                         (.attr "href"))]
+        (is (re-matches #"/assets/favicon-[^/]+\.svg" (str href))
+            "no href means vite.config.js does not list the file as an input")))))
