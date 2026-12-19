@@ -3,9 +3,11 @@
             [clojure.test :refer [deftest is testing use-fixtures]]
             [dev.onionpancakes.chassis.core :as chassis]
             [peridot.core :as peri]
+            [sepal.app.html :as html]
             [sepal.app.test :as app.test]
             [sepal.app.test.fixtures :as tf]
             [sepal.app.test.system :refer [*db* default-system-fixture]]
+            [sepal.app.ui.base :as base]
             [sepal.app.ui.page :as page]
             [sepal.user.interface :as user.i])
   (:import [org.jsoup Jsoup]))
@@ -160,16 +162,16 @@
     (is (= #{"hx-target" "hx-select"}
            (set (str/split (.attr el "hx-disinherit") #" "))))))
 
-(deftest test-head-links-the-favicon
-  (tf/testing "the favicon resolves through the Vite manifest"
-    {[::user.i/factory :key/user] {:db *db*
-                                   :password "testpassword123"
-                                   :role :editor}}
-    (fn [{:keys [user]}]
-      (let [sess (app.test/login (:user/email user) "testpassword123")
-            {:keys [response]} (peri/request sess "/accession/")
-            href (some-> (Jsoup/parse ^String (:body response))
-                         (.selectFirst "head link[rel=icon]")
-                         (.attr "href"))]
-        (is (re-matches #"/assets/favicon-[^/]+\.svg" (str href))
-            "no href means vite.config.js does not list the file as an input")))))
+(deftest test-head-assets-are-vite-inputs
+  (testing "an asset Vite does not build has no manifest entry, so its tag
+            renders with no href. Checked against the config, not a build,
+            because the unit tests run without one."
+    (let [requested (atom #{})
+          inputs (->> (slurp "bases/app/vite.config.js")
+                      (re-seq #"\"~/([^\"]+)\"")
+                      (map #(str "app/" (second %)))
+                      (set))]
+      (with-redefs [html/static-url (fn [asset] (swap! requested conj asset) "")]
+        (chassis/html (base/html [:div])))
+      (is (contains? @requested "app/ui/img/favicon.svg"))
+      (is (= #{} (set (remove inputs @requested)))))))
