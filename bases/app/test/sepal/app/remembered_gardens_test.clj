@@ -26,7 +26,17 @@
   (testing "a value that is not a JSON array of strings is treated as empty"
     (is (= ["brooklyn.sepal.app"] (remembered/remember "not json" "brooklyn.sepal.app")))
     (is (= ["brooklyn.sepal.app"] (remembered/remember (json/write-str {:a 1}) "brooklyn.sepal.app")))
-    (is (= ["brooklyn.sepal.app"] (remembered/remember (json/write-str [1 2]) "brooklyn.sepal.app")))))
+    (is (= ["brooklyn.sepal.app"] (remembered/remember (json/write-str [1 2]) "brooklyn.sepal.app")))
+    (is (= ["brooklyn.sepal.app"]
+           (remembered/remember "[\"queens.sepal.app\",[\"bronx.sepal.app\"]]" "brooklyn.sepal.app")))
+    (is (= ["brooklyn.sepal.app"]
+           (remembered/remember "[\"queens.sepal.app\",]" "brooklyn.sepal.app"))))
+
+  (testing "deep nesting is treated as empty rather than failing the login"
+    ;; Any page on the parent domain can write this cookie. A few thousand open
+    ;; brackets fit in one, and overflow a recursive parser's stack.
+    (is (= ["brooklyn.sepal.app"]
+           (remembered/remember (apply str (repeat 4000 "[")) "brooklyn.sepal.app")))))
 
 (deftest test-cookie
   (let [cookie (remembered/cookie {:domain "sepal.app"
